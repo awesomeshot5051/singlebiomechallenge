@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "com.awesomeshot5051.singlebiome.Utilities.Mixins",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "client.WorldCreationMixin",
+    "server.ChunkGeneratorStructureStateMixin",
+    "server.DimensionTypeMixin",
+    "server.EndDragonFightInvoker",
+    "server.EnvironmentAttributeMapMixin",
+    "server.ReCreateWorldMixin",
+    "server.StructureMixin",
+    "server.SurfaceRuleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

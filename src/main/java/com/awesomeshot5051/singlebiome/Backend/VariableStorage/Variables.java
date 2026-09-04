@@ -1,0 +1,54 @@
+package com.awesomeshot5051.singlebiome.Backend.VariableStorage;
+
+import net.minecraft.core.*;
+import net.minecraft.world.level.biome.*;
+import net.minecraft.world.level.levelgen.*;
+
+import java.util.*;
+import java.util.concurrent.*;
+
+public class Variables {
+
+    // THE RAM CACHE: Dimension ID -> (Requirement String -> Is Unlocked)
+    public static final Map<String, Map<String, Boolean>> PROGRESS_CACHE = new ConcurrentHashMap<>();
+
+    // NEW: Cross-dimension toggle state
+    public static boolean crossDimensionBiome = false;
+
+    public static Holder<NoiseGeneratorSettings> overworldNoiseSettings;
+
+    // NEW: Stores the exact instance of the Overworld's generator
+    public static BiomeSource overworldBiomeSource = null;
+
+    // NEW: Biome ID string for cross-dimension block replacement
+    public static String targetBiomeId = null;
+    public static boolean worldSpawnSet = false;
+    // The "Paintbrushes" for the different dimensions
+    public static SurfaceRules.RuleSource netherSurfaceRules = null;
+    public static SurfaceRules.RuleSource endSurfaceRules = null;
+    public static SurfaceRules.RuleSource overworldSurfaceRules = null;
+    public static String startingDimension = null;
+
+    /**
+     * Checks if a specific dimension has all its requirements met.
+     */
+    public static boolean isDimensionFullyUnlocked(String dimensionId) {
+        Map<String, Boolean> requirements = PROGRESS_CACHE.get(dimensionId);
+
+        // If there are no challenges for this dimension, it's unlocked by default
+        if (requirements == null || requirements.isEmpty()) return true;
+
+        // If ANY requirement is false, the dimension is locked
+        for (boolean isUnlocked : requirements.values()) {
+            if (!isUnlocked) return false;
+        }
+
+        // All requirements are true!goo
+        return true;
+    }
+
+    // Helper to identify the Warped Forest quickly
+    public static boolean isWarpedForest(Holder<Biome> holder) {
+        return holder.is(Biomes.WARPED_FOREST);
+    }
+}

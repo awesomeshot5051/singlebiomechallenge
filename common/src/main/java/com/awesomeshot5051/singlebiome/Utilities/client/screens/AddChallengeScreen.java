@@ -216,7 +216,7 @@ public class AddChallengeScreen extends Screen {
     } // Use whatever your variable is named
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 }

@@ -17,7 +17,7 @@ Version **4.0.0** is released for all three Minecraft versions below. Each Minec
 | Minecraft | Branch | NeoForge | Fabric |
 |-----------|--------|----------|--------|
 | **26.1.2** | `26.1.2` | 26.1.2.48-beta or newer | Fabric Loader 0.20.1+ with Fabric API 0.155.3+26.1.2 |
-| **26.3** | `26.3` | the matching 26.3 NeoForge build | Fabric Loader 0.20.1+ with the matching 26.3 Fabric API |
+| **26.3** | `26.3` | 26.3.0.119 or newer | Fabric Loader 0.20.1+ with Fabric API 0.169.0+26.3 |
 | **26.4** | `26.4` | 26.4.0.4-beta or newer | Fabric Loader 0.20.1+ with Fabric API 0.169.3+26.4 |
 
 Requires **Java 25**. Both loaders are built from the same code (the `common`, `neoforge` and `fabric` modules); jars are named
@@ -99,7 +99,7 @@ content is rated too.
 
 **It never breaks the challenge.** A requirement is never locked behind the dimension it unlocks: if the End is locked, nothing that can
 only be found in the End is chosen to unlock the Nether, and a dimension may only rely on dimensions that are unlocked before it. Bosses
-are never required, and the dimension you spawn in is never locked. Biomes, structures and mobs are exact; for items and blocks this is a
+are never required, and the dimension you spawn in is never locked. The check is deliberately strict: a structure only counts where its own dimension is, so a challenge never relies on an Overworld structure showing up in the End (or Nether). Biomes, structures and mobs are exact; for items and blocks this is a
 best-effort analysis of the recipes and loot.
 
 ### Challenge Goals
@@ -119,7 +119,7 @@ the last one shows a "Challenge complete!" title, and goals appear at the top of
 | Kill a Mob | has killed the chosen mob the chosen number of times |
 | Find a Structure | has found the chosen structure |
 | Visit a Biome | has visited the chosen biome |
-| Survive for Days | has survived the chosen number of days without dying |
+| Survive for Days | has survived the chosen number of **Minecraft days** without dying (one day is 24,000 ticks, 20 real minutes; the count restarts when you die) |
 
 Only goals that make sense for the world are offered (no dragon without an End, no "escape the Nether" unless you start there).
 **Randomize** in the goal screen adds a random one, and **Randomize All** may add up to two. The randomizer only picks the big milestones
@@ -127,16 +127,36 @@ Only goals that make sense for the world are offered (no dragon without an End, 
 "kill a mob", "find a structure" or "visit a biome", because that is what requirements are for. Those four can still be added by hand.
 
 ### Export and import presets
-*New in 4.0.0.* A preset is a small JSON file with everything that is set up: the single biome, *Apply Biome to All Dimensions*, the spawn
-dimension, every locked dimension with its requirements and amounts, and the goals. The world seed and vanilla world options are not included.
+*New in 4.0.0.* A preset is a small JSON file (or a one-line **export code**) with everything that is set up: the single biome,
+*Apply Biome to All Dimensions*, the spawn dimension, every locked dimension with its requirements and amounts, and the goals.
+Optionally it also holds the vanilla **world settings**: seed, game mode (survival, hardcore or creative), difficulty, allow cheats,
+generate structures and bonus chest.
 
-- **Export:** select a world, press **Edit**, then **Export Single Biome Challenge Config**. The file is saved as
-  `config/singlebiomechallenge/presets/<world>.json` and also inside the world's folder as `singlebiomechallenge_preset.json`.
-- **Import:** on the Single Biome Challenge screen press **Import** (left of **Done**), pick a preset from the list, press **Browse...**
-  to choose a file anywhere on your computer with your system's file window (Windows, macOS, and Linux with zenity or kdialog), or type a
-  path, and press **Import**. Everything is filled in automatically, replacing the current setup.
+- **Export:** select a world, press **Edit**, then **Export Single Biome Challenge Config...**. In the export screen:
+  - choose the **folder** to save in (type or paste a path, or press **Browse...** for your system's folder window; the default is
+    `config/singlebiomechallenge/presets`),
+  - switch **World settings** between *Not included* and *Included*,
+  - press **Export File** to write `<world>.json` there (a copy is also kept in the world's own folder), or
+  - press **Create Export Code** to get a code such as `SBC1-H4sIAAAA...` (shown on screen and copied to the clipboard). It is the preset
+    compressed into plain text, a few hundred characters, so it can be pasted into chat or a message.
+- **Import:** on the Create World screen press **Import Custom Challenge** (to the right of **Single Biome Challenge**). Pick a preset
+  from the list, press **Browse...** to choose a file anywhere on your computer with your system's file window (Windows, macOS, and Linux
+  with zenity or kdialog), or type a path, then press **Import File**. Or paste an export code and press **Import Code**.
+  Everything is filled in automatically, replacing the current setup, and the world settings too if the preset has them.
 - Anything that does not exist in the new world (a biome, dimension, item or mob from a mod that is not installed, a locked spawn
   dimension, ...) is skipped, and the import screen lists what was skipped and why.
+
+### Challenge card
+*New in 4.0.0.* The first time you load into a new world, a full-screen **challenge card** lists everything that is set up: the biome,
+the spawn dimension, which dimensions are locked, every requirement and the goals. Press **Clear** to close it; it is only shown once
+per world (the same list is also posted in chat). It can be exported:
+
+- **Export Text** saves it to `config/singlebiomechallenge/summaries/<world>.txt` and copies it to the clipboard.
+- **Export Screenshot** saves a screenshot of just the card to your normal screenshots folder.
+- The JSON preset (see above) is the machine-readable version.
+
+Turn the card off with **Challenge Card on First Load** in the mod's config screen (NeoForge) or the Mod Menu options (Fabric).
+It is shown in singleplayer and when hosting a LAN world.
 
 ### Requirements HUD and chat
 *New in 4.0.0.*
@@ -144,7 +164,7 @@ dimension, every locked dimension with its requirements and amounts, and the goa
 - **HUD** in the top left: for each locked dimension, what is still to do. Items, blocks and mobs show how many you have out of how many
   you need (`12/64`), biomes and structures show `Visited` / `Not Visited`. Completed entries turn green.
 - **Ctrl + H** shows or hides it (the key is rebindable in **Controls**; Ctrl has to be held).
-- **Options** (NeoForge: the mod's config screen; Fabric: Mod Menu, which is optional):
+- **Options** (NeoForge: the mod's config screen; Fabric: Mod Menu, which is optional, or edit the `.properties` file, see *Configuration*):
   - *Requirements HUD*: shown or hidden.
   - *List*: **Show all** lists every locked dimension, **Show next** only the next one to unlock (for example the End only appears once
     the Nether is unlocked).
@@ -171,7 +191,9 @@ dedicated server sees no list.
    Or press any **Randomize** button, or **Randomize All** to do the whole setup for you.
 4. Press **Done**, choose a **Spawn** dimension if you want, and create the world.
 5. The first time you load the world, the **challenge card** shows everything that is set up (press **Clear** to close it). Then press
-   **Ctrl + H** for the requirements list and **J** for the progress screen.
+   **Ctrl + H** for the requirements list and **J** for the progress screen. The HUD list, the challenge card and the progress
+   screen only work in singleplayer and on a LAN world you host: they do **not** appear when you are connected to a dedicated server
+   (the chat messages do).
 
 Progress is saved in the world and checked on the server every second. If you cannot obtain a requirement in your biome, the world has
 to be reset.
@@ -179,8 +201,26 @@ to be reset.
 ## Configuration
 
 Client options (the requirements HUD list, size and icons, its visibility, and *Challenge Card on First Load*): see *Requirements HUD and
-chat* and *Challenge card* above. On NeoForge they are in the mod's config screen and stored in `singlebiomechallenge-client.toml`; on
-Fabric they are in Mod Menu (optional) and stored in `singlebiomechallenge-client.properties`, both in the `config` folder.
+chat* and *Challenge card* above. On NeoForge they are in the mod's config screen and stored in `singlebiomechallenge-client.toml`.
+
+**Fabric without Mod Menu.** Mod Menu is optional, but it is the only in-game way to reach these options. Without it, edit
+`config/singlebiomechallenge-client.properties` (created the first time an option is changed in game; create it yourself
+if it is missing) while the game is closed:
+
+```properties
+# true or false
+hudVisible=true
+# SHOW_ALL or SHOW_NEXT
+hudMode=SHOW_NEXT
+# 40 to 150 (percent)
+hudScale=70
+# ICONS, HIDDEN or ICONS_AND_LABELS
+hudIconMode=ICONS
+# true or false
+showSummaryCard=true
+```
+
+Ctrl + H (the key is set in **Controls**) still toggles the HUD in game with or without Mod Menu.
 
 `config/singlebiomechallenge-common.toml` (the same file and key on NeoForge and Fabric):
 

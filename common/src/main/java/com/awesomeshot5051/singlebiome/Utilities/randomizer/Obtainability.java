@@ -44,8 +44,9 @@ public final class Obtainability {
         Set<String> structures = new LinkedHashSet<>();
         for (var entry : facts.structureKinds.entrySet()) {
             StructureRules.Kind home = entry.getValue();
-            boolean ok = home == StructureRules.Kind.OVERWORLD ? !allowed.isEmpty() : allowed.contains(home);
-            if (ok) structures.add(entry.getKey());
+            // Be strict: an Overworld structure is only counted where the Overworld is. It can be allowed to generate in other
+            // dimensions, but that depends on the terrain (a monument needs water) so nothing may rely on it.
+            if (allowed.contains(home)) structures.add(entry.getKey());
         }
 
         Set<String> mobs = new LinkedHashSet<>();

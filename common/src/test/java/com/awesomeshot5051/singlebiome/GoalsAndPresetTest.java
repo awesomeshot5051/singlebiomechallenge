@@ -166,4 +166,33 @@ class GoalsAndPresetTest {
             assertTrue(text.contains(expected), "missing '" + expected + "' in:\n" + text);
         }
     }
+
+    @Test
+    void exportCodeRoundTripsAndStaysShort() {
+        ChallengePreset preset = sample().withWorld(new ChallengePreset.WorldSettings("12345", "HARDCORE", "HARD", true, false, true));
+        String code = ExportCode.encode(preset);
+        assertTrue(code.startsWith(ExportCode.PREFIX));
+        assertTrue(code.length() < 1500, "code is " + code.length() + " characters");
+        assertEquals(preset, ExportCode.decode(code));
+        assertEquals(preset, ExportCode.decode("  " + code.substring(0, 20) + "\n" + code.substring(20) + " "), "spaces and line breaks from pasting are ignored");
+    }
+
+    @Test
+    void badExportCodesAreRejectedWithAMessage() {
+        assertThrows(IllegalArgumentException.class, () -> ExportCode.decode("hello"));
+        assertThrows(IllegalArgumentException.class, () -> ExportCode.decode("SBC1-not base64 !!"));
+        assertThrows(IllegalArgumentException.class, () -> ExportCode.decode(ExportCode.encode(sample()).substring(0, 30)));
+    }
+
+    @Test
+    void worldSettingsAreOptionalAndChecked() {
+        assertNull(ChallengePreset.fromJson(sample().toJsonString()).world(), "settings must not appear unless they were exported");
+        var good = sample().withWorld(new ChallengePreset.WorldSettings("7", "CREATIVE", "EASY", false, true, false));
+        assertEquals(good, ChallengePreset.fromJson(good.toJsonString()));
+
+        var bad = sample().withWorld(new ChallengePreset.WorldSettings("7", "NOT_A_MODE", "EASY", false, true, false));
+        var result = PresetValidator.validate(bad, id -> true, id -> true, id -> true);
+        assertNull(result.preset().world());
+        assertFalse(result.problems().isEmpty());
+    }
 }

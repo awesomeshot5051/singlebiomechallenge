@@ -1,6 +1,7 @@
 package com.awesomeshot5051.singlebiome;
 
 import com.awesomeshot5051.singlebiome.Utilities.data.*;
+import com.awesomeshot5051.singlebiome.Utilities.preset.*;
 import com.awesomeshot5051.singlebiome.Utilities.randomizer.*;
 import com.awesomeshot5051.singlebiome.Utilities.server.Structures.*;
 import com.google.gson.*;
@@ -228,5 +229,15 @@ class RandomizerVanillaDataTest {
                 assertTrue(inEnd, id + " cannot be found without leaving the End (seed " + seed + ")");
             }
         }
+    }
+
+    @Test
+    void aRealGeneratedSoftLockIsCaught() {
+        // Generated in game: spawn in the End with a single biome applied everywhere, and the Overworld locked behind Overworld
+        // structures, items and mobs. Nothing in the End can provide those.
+        ChallengePreset preset = ExportCode.decode("SBC1-H4sIAAAAAAAA_42RwUoDMRCG3yV77UVKFfZWrQextoeqFynDNJlmh2aTOMm6lNJ3N6sgXRDxEkjm_z6GPycVhRLlV5LEwav6aqISe-volkNLqlYte9KC-1ynFp0D8gY4OfQmqYnCGN3xK_oc5s4tuCU_iJKqs3RUZBF7__M88uWGBluxuKAPZC7ht5Myv0Lhg6QP4gZM6L1joRLLA3KRwl3ZL3gyoLGNEJwBK6HPDaQonSbIyBaL4j_IjkU3sA-lqPwXkvpyjgIBD9Cgt6VQSGx9dT0dzaNwKVXKHXbC-gCp7CWpuhmlbIdiGH01HdMaczWbqe15O1E2oPuuLR_j8G0vq-X67hHmyyUsHp7uV5uH9WqjztvzJ2ypKmHyAQAA");
+        assertEquals("minecraft:the_end", preset.startingDimension());
+        var stuck = ChallengePlanner.stuckDimensions(facts, DIMS, preset.startingDimension(), preset.crossDimension(), preset.biome(), preset.challenges());
+        assertEquals(List.of("minecraft:overworld"), stuck);
     }
 }

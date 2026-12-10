@@ -59,9 +59,9 @@ public class QuantityPromptScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //        this.extractBackground(graphics, mouseX, mouseY, partialTick);
-        super.extractRenderState(graphics);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override

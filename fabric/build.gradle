@@ -48,7 +48,9 @@ tasks.named('processResources', ProcessResources) {
     exclude '**/*.bbmodel'
 
     inputs.property 'version', mod_version
-    filesMatching('fabric.mod.json') { expand 'version': mod_version }
+    inputs.property 'minecraft_version', minecraft_version
+    // The Minecraft range in fabric.mod.json comes from minecraft_version in gradle.properties, so it never has to be edited by hand.
+    filesMatching('fabric.mod.json') { expand 'version': mod_version, 'minecraft_version': minecraft_version }
 }
 tasks.named('sourcesJar', Jar) {
     dependsOn configurations.commonJava

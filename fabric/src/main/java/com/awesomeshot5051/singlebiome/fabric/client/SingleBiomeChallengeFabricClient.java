@@ -17,7 +17,7 @@ public class SingleBiomeChallengeFabricClient implements ClientModInitializer {
         ClientSettings.load();
         KeyMappingHelper.registerKeyMapping(ModKeyBindings.OPEN_CHALLENGE_MENU);
         KeyMappingHelper.registerKeyMapping(ModKeyBindings.TOGGLE_HUD);
-        HudElementRegistry.addLast(Identifier.parse("singlebiomechallenge:requirements"), graphics -> ChallengeHud.render(graphics));
+        HudElementRegistry.addLast(Identifier.parse("singlebiomechallenge:requirements"), (graphics, tickCounter) -> ChallengeHud.render(graphics));
         ClientTickEvents.END_CLIENT_TICK.register(ModKeyBindings::onClientTick);
     }
 

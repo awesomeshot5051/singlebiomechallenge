@@ -71,8 +71,8 @@ public class SummaryScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         graphics.fill(panelLeft() - 6, top() - 6, panelRight() + 6, bottom() + 4, 0xC0000000);
 
         int y = top() - scroll;
@@ -128,7 +128,7 @@ public class SummaryScreen extends Screen {
     /** Hides the buttons for a couple of frames so the screenshot only shows the card, then takes it. */
     private void startCapture() {
         captureFrames = 3;
-        for (AbstractWidget button : buttons) button.setVisible(false);
+        for (AbstractWidget button : buttons) button.visible = false;
     }
 
     @Override
@@ -144,7 +144,7 @@ public class SummaryScreen extends Screen {
             SingleBiomeChallenge.LOGGER.error("Could not take the screenshot", e);
             status = "§cScreenshot failed (see log)";
         }
-        for (AbstractWidget button : buttons) button.setVisible(true);
+        for (AbstractWidget button : buttons) button.visible = true;
     }
 
     @Override

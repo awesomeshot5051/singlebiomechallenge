@@ -2,64 +2,54 @@ package com.awesomeshot5051.singlebiome.Utilities.Mixins.server;
 
 import com.awesomeshot5051.singlebiome.Backend.VariableStorage.*;
 import com.awesomeshot5051.singlebiome.Utilities.events.*;
+import com.awesomeshot5051.singlebiome.Utilities.server.Dimensions.*;
 import com.awesomeshot5051.singlebiome.Utilities.server.Structures.*;
 import net.minecraft.core.*;
 import net.minecraft.tags.*;
 import net.minecraft.world.level.biome.*;
+import net.minecraft.world.level.chunk.*;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.material.*;
 import net.minecraft.world.level.levelgen.material.rule.*;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.*;
 
 import java.util.*;
 
 /**
- * 26.4 folded the old SurfaceSystem into ChunkTerrainBuilder, which compiles a single MaterialRule once.
- * For columns whose biome was replaced we swap that evaluator for one compiled from the target biome's dimension rule.
+ * In 26.3 the surface is built by MaterialSystem.buildSurface, which takes the dimension's MaterialRule as an argument:
+ * for chunks whose biome was replaced we swap that rule for the target biome's dimension rule.
  */
-@Mixin(ChunkTerrainBuilder.class)
+@Mixin(MaterialSystem.class)
 public abstract class SurfaceRuleMixin {
 
-    @Shadow
-    @Final
-    private MaterialRuleContext ruleContext;
-
-    @Shadow
-    @Final
-    private RuleEvaluator ruleEvaluator;
-
-    @Unique
-    private final Map<MaterialRule, RuleEvaluator> singlebiome$evaluators = new IdentityHashMap<>();
-
-    @Redirect(
-            method = "fillColumn",
-            at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/levelgen/ChunkTerrainBuilder;ruleEvaluator:Lnet/minecraft/world/level/levelgen/material/rule/RuleEvaluator;"))
-    private RuleEvaluator singlebiome$swapRuleEvaluator(ChunkTerrainBuilder self) {
-        if (WorldLoadHandler.targetBiomeOverride == null
-                || !StructureRules.isSingleBiomeSet(List.of(this.ruleContext.getBiome()))) {
-            return this.ruleEvaluator;
-        }
-
-        MaterialRule replacement = singlebiome$pickRule(WorldLoadHandler.targetBiomeOverride);
-        if (replacement == null) {
-            return this.ruleEvaluator;
-        }
-        synchronized (this.singlebiome$evaluators) {
-            return this.singlebiome$evaluators.computeIfAbsent(replacement, r -> r.compile(this.ruleContext));
-        }
+    // Remember whether this chunk's biome was replaced, so only those chunks get new rules.
+    @Inject(method = "buildSurface", at = @At("HEAD"))
+    private void singlebiome$rememberBiomes(RandomState randomState, BiomeManager biomeManager, WorldGenerationContext generationContext,
+                                            ChunkAccess protoChunk, NoiseChunk noiseChunk, MaterialRule rule, Set<Holder<Biome>> biomes,
+                                            CallbackInfo ci) {
+        var pos = protoChunk.getPos();
+        Holder<Biome> sampled = biomeManager.getBiome(new BlockPos(pos.getMiddleBlockX(), 64, pos.getMiddleBlockZ()));
+        OverriddenDimensions.enterSurface(StructureRules.isSingleBiomeSet(List.of(sampled)));
     }
 
-    @Unique
-    private static MaterialRule singlebiome$pickRule(Holder<Biome> target) {
+    @ModifyVariable(method = "buildSurface", at = @At("HEAD"), argsOnly = true)
+    private MaterialRule singlebiome$swapSurfaceRules(MaterialRule rule) {
+        if (WorldLoadHandler.targetBiomeOverride == null || !OverriddenDimensions.surfaceIsOverridden()) {
+            return rule;
+        }
+
+        Holder<Biome> target = WorldLoadHandler.targetBiomeOverride;
+
         if (target.is(BiomeTags.IS_NETHER)) {
-            return Variables.netherSurfaceRules;
+            if (Variables.netherSurfaceRules != null) return Variables.netherSurfaceRules;
         } else if (target.is(BiomeTags.IS_END)) {
-            return Variables.endSurfaceRules;
+            if (Variables.endSurfaceRules != null) return Variables.endSurfaceRules;
         } else if (Variables.overworldNoiseSettings != null) {
             // Overworld biomes (ocean, plains, etc.): the Overworld's rule gives correct water and surface blocks in any dimension.
             return Variables.overworldNoiseSettings.value().materialRule().value();
         }
-        return null;
+        return rule;
     }
 }

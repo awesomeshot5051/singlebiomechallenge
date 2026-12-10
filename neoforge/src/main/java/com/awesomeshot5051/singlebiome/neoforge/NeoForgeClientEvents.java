@@ -23,7 +23,7 @@ public class NeoForgeClientEvents {
 
     @SubscribeEvent
     public static void registerHud(RegisterGuiLayersEvent event) {
-        event.registerAboveAll(net.minecraft.resources.Identifier.parse("singlebiomechallenge:requirements"), (graphics) -> ChallengeHud.render(graphics));
+        event.registerAboveAll(net.minecraft.resources.Identifier.parse("singlebiomechallenge:requirements"), (graphics, tickCounter) -> ChallengeHud.render(graphics));
     }
 
     @SubscribeEvent

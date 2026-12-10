@@ -91,10 +91,10 @@ public class ChallengeProgressScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         if (this.progressList != null) {
-            this.progressList.extractRenderState(graphics);
+            this.progressList.extractRenderState(graphics, mouseX, mouseY, partialTick);
         }
     }
 
@@ -156,10 +156,10 @@ public class ChallengeProgressScreen extends Screen {
             }
 
             @Override
-            public void extractContent(@NonNull GuiGraphicsExtractor extractor, boolean hovered) {
+            public void extractContent(@NonNull GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick) {
                 label.setX(ProgressList.this.getX() + 5);
                 label.setY(this.getY() + 2);
-                label.extractRenderState(extractor);
+                label.extractRenderState(extractor, mouseX, mouseY, partialTick);
             }
 
             @Override
@@ -202,10 +202,10 @@ public class ChallengeProgressScreen extends Screen {
             }
 
             @Override
-            public void extractContent(@NonNull GuiGraphicsExtractor extractor, boolean hovered) {
+            public void extractContent(@NonNull GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick) {
                 this.toggleBtn.setX(ProgressList.this.getX() + 5);
                 this.toggleBtn.setY(this.getY() + 2);
-                this.toggleBtn.extractRenderState(extractor);
+                this.toggleBtn.extractRenderState(extractor, mouseX, mouseY, partialTick);
             }
 
             @Override

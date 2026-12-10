@@ -33,6 +33,50 @@ public final class FileChooser {
         thread.start();
     }
 
+    /** Opens the folder dialog in {@code startFolder}; same threading as {@link #pickJson}. */
+    public static void pickFolder(Path startFolder, Executor executor, Consumer<Path> onResult, Consumer<String> onProblem) {
+        Thread thread = new Thread(() -> {
+            try {
+                Path picked = pickDirectory(startFolder);
+                executor.execute(() -> onResult.accept(picked));
+            } catch (Exception e) {
+                SingleBiomeChallenge.LOGGER.warn("Could not open a folder dialog", e);
+                executor.execute(() -> onProblem.accept(e.getMessage() == null ? "no folder dialog available" : e.getMessage()));
+            }
+        }, "SingleBiomeChallenge-folder-dialog");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private static Path pickDirectory(Path startFolder) throws IOException, InterruptedException {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        Files.createDirectories(startFolder);
+        String folder = startFolder.toAbsolutePath().toString();
+        if (os.contains("win")) {
+            String script = "Add-Type -AssemblyName System.Windows.Forms; "
+                    + "$f = New-Object System.Windows.Forms.FolderBrowserDialog; "
+                    + "$f.SelectedPath = '" + folder.replace("'", "''") + "'; "
+                    + "if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.SelectedPath) }";
+            return run(List.of("powershell", "-NoProfile", "-STA", "-Command", script));
+        }
+        if (os.contains("mac")) {
+            return run(List.of("osascript", "-e", "POSIX path of (choose folder with prompt \"Choose where to save the preset\" default location POSIX file \""
+                    + folder.replace("\"", "") + "\")"));
+        }
+        List<List<String>> candidates = List.of(
+                List.of("zenity", "--file-selection", "--directory", "--title=Choose where to save the preset", "--filename=" + folder + "/"),
+                List.of("kdialog", "--getexistingdirectory", folder));
+        IOException last = null;
+        for (List<String> command : candidates) {
+            try {
+                return run(command);
+            } catch (IOException e) {
+                last = e;
+            }
+        }
+        throw new IOException("no folder dialog found (install zenity or kdialog), type the path instead", last);
+    }
+
     /** Simple executor type so this class does not depend on Minecraft's. */
     public interface Executor {
         void execute(Runnable runnable);

@@ -289,10 +289,10 @@ public class RequirementManagementScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         if (this.requirementList != null) {
-            this.requirementList.extractRenderState(graphics);
+            this.requirementList.extractRenderState(graphics, mouseX, mouseY, partialTick);
         }
     }
 
@@ -355,13 +355,13 @@ public class RequirementManagementScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered) {
+        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick) {
             extractor.text(Minecraft.getInstance().font, Component.literal("• " + displayRequirement), this.getX() + 5, this.getY() + 6, 0xFFFFFFFF);
 
-            this.deleteBtn.setVisible(true);
+            this.deleteBtn.visible = true;
             this.deleteBtn.setX(this.getX() + this.list.getRowWidth() - 25);
             this.deleteBtn.setY(this.getY() + 2);
-            this.deleteBtn.extractRenderState(extractor);
+            this.deleteBtn.extractRenderState(extractor, mouseX, mouseY, partialTick);
         }
 
         @Override
@@ -372,7 +372,7 @@ public class RequirementManagementScreen extends Screen {
         @Override
         public List<? extends NarratableEntry> narratables() {
             return List.of(new NarratableEntry() {
-                public NarrationPriority narrationPriority(@NonNull NarrationTrigger trigger) {
+                public NarrationPriority narrationPriority() {
                     return NarrationPriority.HOVERED;
                 }
 

@@ -143,13 +143,6 @@ public class SingleBiomeChallengeScreen extends Screen {
             }
         }
 
-        // === IMPORT BUTTON (left of Done) ===
-        addRenderableWidget(Button.builder(Component.literal("Import"),
-                        _ -> Minecraft.getInstance().setScreenAndShow(new PresetImportScreen(this)))
-                .bounds(centerX - 105, height - 30, 100, 20)
-                .tooltip(Tooltip.create(Component.literal("Import a Single Biome Challenge config exported from another world")))
-                .build());
-
         // === DONE BUTTON ===
         addRenderableWidget(Button.builder(Component.literal("Done"),
                         btn -> {
@@ -158,7 +151,7 @@ public class SingleBiomeChallengeScreen extends Screen {
                             // Reload world creation data so the chosen biome is really used (returns to the Create World screen).
                             com.awesomeshot5051.singlebiome.Utilities.client.WorldgenRefresher.reload(parentScreen);
                         })
-                .bounds(centerX + 5, height - 30, 100, 20)
+                .bounds(centerX - 50, height - 30, 100, 20)
                 .tooltip(Tooltip.create(Component.literal("Save Challenge Settings and return to World Creation")))
                 .build());
 
@@ -213,10 +206,10 @@ public class SingleBiomeChallengeScreen extends Screen {
     // ── Boilerplate ────────────────────────────────────────────────────────
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         if (this.challengeList != null) {
-            this.challengeList.extractRenderState(graphics);
+            this.challengeList.extractRenderState(graphics, mouseX, mouseY, partialTick);
         }
     }
 
@@ -276,18 +269,18 @@ public class SingleBiomeChallengeScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered) {
+        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick) {
             extractor.text(Minecraft.getInstance().font, Component.literal("→ " + prettifyName(challenge.dimensionId())), this.getX() + 5, this.getY() + 10, 0xFFFFFFFF);
 
-            this.editBtn.setVisible(true);
+            this.editBtn.visible = true;
             this.editBtn.setX(this.getX() + this.list.getRowWidth() - 50);
             this.editBtn.setY(this.getY() + 4);
-            this.editBtn.extractRenderState(extractor);
+            this.editBtn.extractRenderState(extractor, mouseX, mouseY, partialTick);
 
-            this.deleteBtn.setVisible(true);
+            this.deleteBtn.visible = true;
             this.deleteBtn.setX(this.getX() + this.list.getRowWidth() - 25);
             this.deleteBtn.setY(this.getY() + 4);
-            this.deleteBtn.extractRenderState(extractor);
+            this.deleteBtn.extractRenderState(extractor, mouseX, mouseY, partialTick);
         }
 
         @Override
@@ -298,7 +291,7 @@ public class SingleBiomeChallengeScreen extends Screen {
         @Override
         public @NonNull List<? extends NarratableEntry> narratables() {
             return List.of(new NarratableEntry() {
-                public @NonNull NarrationPriority narrationPriority(@NonNull NarrationTrigger trigger) {
+                public @NonNull NarrationPriority narrationPriority() {
                     return NarrationPriority.HOVERED;
                 }
 

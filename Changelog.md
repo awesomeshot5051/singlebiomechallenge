@@ -1,6 +1,6 @@
 # Changelog
 
-Versions are listed newest first. This is the changelog for the `26.4` branch (Minecraft 26.4, NeoForge 26.4.0.4-beta, Fabric API 0.169.3+26.4).
+Versions are listed newest first. This is the changelog for the `26.3` branch (Minecraft 26.3, NeoForge 26.3.0.119, Fabric API 0.169.0+26.3).
 
 ## 4.0.0
 
@@ -30,10 +30,12 @@ Versions are listed newest first. This is the changelog for the `26.4` branch (M
   "Challenge complete!" title when the last one is done. Goals are saved with the world and carried over by Re-Create World. The
   randomizer only picks the milestone goals that fit the world (never the dragon without an End), not the item / mob / structure / biome
   ones, which duplicate requirements.
-- **Export / import presets.** *Export Single Biome Challenge Config* on the world's Edit screen writes a JSON preset (single biome, all
-  dimensions toggle, spawn dimension, locks, requirements, goals) to `config/singlebiomechallenge/presets` and into the world folder.
-  *Import* (left of Done) lists the saved presets, has a *Browse...* button that opens your system's file window, and fills everything in;
-  whatever does not exist in the new world is skipped and listed.
+- **Export / import presets and export codes.** *Export Single Biome Challenge Config...* on the world's Edit screen opens an export
+  screen: pick the folder (type a path or *Browse...* a folder), choose whether to include the **world settings** (seed, game mode,
+  difficulty, cheats, structures, bonus chest), then *Export File* (JSON; a copy is also saved in the world folder) or *Create Export Code*
+  (`SBC1-...`, the preset compressed into one line of text, copied to the clipboard). *Import Custom Challenge* on the Create World screen
+  (right of *Single Biome Challenge*) lists the saved presets, has *Browse...* for your system's file window, takes a pasted export code,
+  and fills everything in (including the world settings, if the preset has them); whatever does not exist in the new world is skipped and listed.
 - **Challenge card.** A full-screen summary (biome, spawn, locked dimensions, requirements, goals) shown once the first time you load into
   a new world, with *Clear*, *Export Text* (file + clipboard) and *Export Screenshot* buttons. Optional: *Challenge Card on First Load* in
   the NeoForge config screen / Mod Menu.
@@ -45,31 +47,37 @@ Versions are listed newest first. This is the changelog for the `26.4` branch (M
   `singlebiomechallenge-client.properties` on Fabric).
 
 ### Changed
+- Challenge Goals screen: *Add Goal* and *Randomize* are centered directly under the goal selector.
+- Documentation: how to change the Fabric client options without Mod Menu (edit the `.properties` file), that the HUD list, challenge card
+  and progress screen are not available on dedicated servers, and that *Survive for Days* counts Minecraft days (20 real minutes each).
 - Import has a **Browse...** button that opens your system's file window.
 - Translations for the new text: the NeoForge config screen (names, descriptions and option values), the Controls entries and the Mod Menu description.
 - HUD counters read `12/64` (or `Oak Log: 12/64` with names) instead of `x 12/64`.
 - Fabric: Mod Menu is a suggested (optional) mod and is available in the development run; it is never bundled.
 - Manage Requirements: the results selector is shorter and sits on one line with *Add Selected* and *Randomize*, which gives the
   requirements list more room.
-- Updated to Minecraft 26.4: new GUI render API, surface rules moved to the new material-rule system, new NeoForge config types, and moved
-  structure biome check.
+- Updated to Minecraft 26.3: the surface now comes from the new material-rule system (`MaterialSystem`), the structure biome check moved
+  to `Structure.GenerationContext` and new NeoForge config types.
 
 ### Fixed
-- Right-click to go back on option buttons did not work: Minecraft 26.4 renumbered the mouse buttons (left is 1, right is 3), and the
+- Right-click to go back on option buttons did not work: Minecraft 26.3 renumbered the mouse buttons (left is 1, right is 3), and the
   mod still used the old numbers.
 - *Export Single Biome Challenge Config* was missing from the Edit World screen (the button was added to the layout but never registered
   as a widget on some setups); it is now added when the screen opens.
 - The goal randomizer no longer picks goals that duplicate requirements (obtain an item, kill a mob, find a structure, visit a biome) or
   goals that finish together (unlock all dimensions + complete all requirements, escape the Nether + reach the Overworld). Added a
   *Defeat the Wither* goal.
-- Import and Done are now centered around the middle of the screen with a gap between them.
+- The Single Biome Challenge and Import Custom Challenge buttons share one row with the gap exactly centered, and Done is centered on the challenge screen.
 - Starting in the End with the Overworld not locked: the End's exit portal sent you back to the End (your respawn point was set there).
   The respawn point is now only set in the End while the Overworld is locked.
 - The randomizer could create challenges that can never be finished, for example starting in the End with the Overworld locked behind a
   Nether biome. It now follows how travel really works (the Overworld is the hub between the Nether and the End), every randomizer button
   only asks for things reachable at that point, and Randomize All double-checks the whole result and drops any lock that could not be unlocked.
+- The soft-lock check was too generous about structures: it counted Overworld structures (ocean monuments, swamp huts, abandoned camps)
+  as available in the End and Nether because they are *allowed* to generate there, so a world could start in the End with the Overworld
+  locked behind a guardian, a cat and Overworld items. A structure now only counts in its own dimension, and that exact world is a test.
 - Re-Create World now carries the single biome over to the new world (the data pack was never written, so the copy generated as a normal world).
-- The generated data pack declared an outdated pack format, so Minecraft 26.4 could treat it as incompatible and not apply the biome.
+- The generated data pack declared an outdated pack format, so Minecraft 26.3 could treat it as incompatible and not apply the biome.
 
 ## 3.1.0
 

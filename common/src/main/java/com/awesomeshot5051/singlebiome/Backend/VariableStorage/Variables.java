@@ -12,6 +12,9 @@ public class Variables {
     // THE RAM CACHE: Dimension ID -> (Requirement String -> Is Unlocked)
     public static final Map<String, Map<String, Boolean>> PROGRESS_CACHE = new ConcurrentHashMap<>();
 
+    // Challenge goals (encoded goal -> completed), in the order they were set. Rebuilt with the progress cache.
+    public static final Map<String, Boolean> GOAL_CACHE = Collections.synchronizedMap(new LinkedHashMap<>());
+
     // NEW: Cross-dimension toggle state
     public static boolean crossDimensionBiome = false;
 
@@ -27,9 +30,9 @@ public class Variables {
     // Dimension types of the dimensions whose biome was replaced (compared by value, so the client's copies match too).
     public static final Set<net.minecraft.world.level.dimension.DimensionType> overriddenDimensionTypes = ConcurrentHashMap.newKeySet();
     // The "Paintbrushes" for the different dimensions
-    public static SurfaceRules.RuleSource netherSurfaceRules = null;
-    public static SurfaceRules.RuleSource endSurfaceRules = null;
-    public static SurfaceRules.RuleSource overworldSurfaceRules = null;
+    public static net.minecraft.world.level.levelgen.material.rule.MaterialRule netherSurfaceRules = null;
+    public static net.minecraft.world.level.levelgen.material.rule.MaterialRule endSurfaceRules = null;
+    public static net.minecraft.world.level.levelgen.material.rule.MaterialRule overworldSurfaceRules = null;
     public static String startingDimension = null;
 
     /**

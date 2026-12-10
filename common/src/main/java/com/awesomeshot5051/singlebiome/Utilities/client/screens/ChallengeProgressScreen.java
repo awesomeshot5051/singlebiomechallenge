@@ -46,7 +46,7 @@ public class ChallengeProgressScreen extends Screen {
         int listEndY = this.height - 40;
         int listHeight = listEndY - listStartY;
 
-        if (listHeight > 0 && !Variables.PROGRESS_CACHE.isEmpty()) {
+        if (listHeight > 0 && (!Variables.PROGRESS_CACHE.isEmpty() || !Variables.GOAL_CACHE.isEmpty())) {
             this.progressList = new ProgressList(Minecraft.getInstance(), 300, listHeight, listStartY, 24, canCheat);
             this.progressList.setX(centerX - 150);
             addWidget(this.progressList);
@@ -91,10 +91,10 @@ public class ChallengeProgressScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         if (this.progressList != null) {
-            this.progressList.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            this.progressList.extractRenderState(graphics);
         }
     }
 
@@ -109,6 +109,18 @@ public class ChallengeProgressScreen extends Screen {
 
         public ProgressList(Minecraft mc, int width, int height, int y, int itemHeight, boolean canCheat) {
             super(mc, width, height, y, itemHeight);
+
+            if (!Variables.GOAL_CACHE.isEmpty()) {
+                addEntry(new DimHeaderEntry("Challenge Goals"));
+                List<Map.Entry<String, Boolean>> goals;
+                synchronized (Variables.GOAL_CACHE) {
+                    goals = new ArrayList<>(Variables.GOAL_CACHE.entrySet());
+                }
+                for (Map.Entry<String, Boolean> goalEntry : goals) {
+                    var goal = com.awesomeshot5051.singlebiome.Utilities.data.ChallengeGoal.decode(goalEntry.getKey());
+                    if (goal != null) addEntry(new DimHeaderEntry((goalEntry.getValue() ? "§a✔ " : "§d★ §f") + goal.describe()));
+                }
+            }
 
             for (Map.Entry<String, Map<String, Boolean>> dimEntry : Variables.PROGRESS_CACHE.entrySet()) {
                 String dimId = dimEntry.getKey();
@@ -144,10 +156,10 @@ public class ChallengeProgressScreen extends Screen {
             }
 
             @Override
-            public void extractContent(@NonNull GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick) {
+            public void extractContent(@NonNull GuiGraphicsExtractor extractor, boolean hovered) {
                 label.setX(ProgressList.this.getX() + 5);
                 label.setY(this.getY() + 2);
-                label.extractRenderState(extractor, mouseX, mouseY, partialTick);
+                label.extractRenderState(extractor);
             }
 
             @Override
@@ -190,10 +202,10 @@ public class ChallengeProgressScreen extends Screen {
             }
 
             @Override
-            public void extractContent(@NonNull GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick) {
+            public void extractContent(@NonNull GuiGraphicsExtractor extractor, boolean hovered) {
                 this.toggleBtn.setX(ProgressList.this.getX() + 5);
                 this.toggleBtn.setY(this.getY() + 2);
-                this.toggleBtn.extractRenderState(extractor, mouseX, mouseY, partialTick);
+                this.toggleBtn.extractRenderState(extractor);
             }
 
             @Override

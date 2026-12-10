@@ -182,11 +182,14 @@ public class DataPackWriter {
         writeJson(file, root);
     }
 
-    private static void writeMcmeta(Path packRoot) throws IOException {
+    public static void writeMcmeta(Path packRoot) throws IOException {
         JsonObject meta = new JsonObject();
         JsonObject pack = new JsonObject();
         pack.addProperty("description", "Single Biome Challenge");
-        pack.addProperty("pack_format", 26);
+        // 26.4 reads min_format/max_format; a stale pack_format makes the pack incompatible with the running game.
+        int format = net.minecraft.SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA).major();
+        pack.addProperty("min_format", format);
+        pack.addProperty("max_format", format);
         meta.add("pack", pack);
         writeJson(packRoot.resolve("pack.mcmeta"), meta);
     }

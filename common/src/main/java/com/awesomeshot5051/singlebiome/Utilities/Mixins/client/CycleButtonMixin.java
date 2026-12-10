@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.*;
  * Right-clicking any cycle button (a button with a list of options) goes back one option,
  * mirroring left-click which goes forward.
  */
-@Mixin(CycleButton.class)
+@Mixin(AbstractCycleButton.class)
 public abstract class CycleButtonMixin extends AbstractButton {
 
     protected CycleButtonMixin(int x, int y, int width, int height, Component message) {
@@ -24,12 +24,12 @@ public abstract class CycleButtonMixin extends AbstractButton {
 
     @Override
     protected boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-        return buttonInfo.button() == 0 || buttonInfo.button() == 1;
+        return buttonInfo.isLeftMouse() || buttonInfo.isRightMouse();
     }
 
     @Inject(method = "onPress", at = @At("HEAD"), cancellable = true)
     private void singlebiome$rightClickGoesBack(InputWithModifiers input, CallbackInfo ci) {
-        if (input instanceof MouseButtonEvent event && event.button() == 1) {
+        if (input instanceof MouseButtonEvent event && event.isRightMouse()) {
             this.cycleValue(-1);
             ci.cancel();
         }

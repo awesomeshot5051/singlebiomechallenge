@@ -18,6 +18,15 @@ dependencies {
     compileOnly 'org.spongepowered:mixin:0.8.7'
     compileOnly 'io.github.llamalad7:mixinextras-common:0.5.0'
     compileOnly 'org.jspecify:jspecify:1.0.0'
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat 'full' }
 }
 
 // Expose the sources and resources so the loader projects can compile them into their own jars.
@@ -37,4 +46,10 @@ artifacts {
     sourceSets.main.resources.srcDirs.each { dir ->
         commonResources(dir)
     }
+}
+
+// Unit tests run against the vanilla game jar the main sources already compile against.
+sourceSets.test {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.compileClasspath
 }

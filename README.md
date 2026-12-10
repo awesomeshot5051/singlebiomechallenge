@@ -1,20 +1,27 @@
 # Single Biome Challenge
 
-A **NeoForge and Fabric** mod that adds two ideas to world creation:
+A **NeoForge and Fabric** mod that adds four ideas to world creation:
 
 1. **Single biome worlds** – pick one biome and the world generates only that biome, optionally in the Nether and the End too.
 2. **Dimension challenges** – lock the Overworld, Nether or End behind requirements the player must complete first.
+3. **Randomizer** *(new in 4.0.0)* – let the mod pick the biome, the locked dimensions and every requirement for you.
+4. **Challenge goals and presets** *(new in 4.0.0)* – give the challenge an optional goal to win, and export / import whole setups.
 
 Everything is set up on the **Create World** screen, with a *Single Biome Challenge* button and a *Spawn* button.
 
 ## Supported versions
 
-| Minecraft | NeoForge | Fabric |
-|-----------|----------|--------|
-| **26.1.2** | 26.1.2.48-beta or newer | Fabric Loader 0.20.1+ with Fabric API 0.155.3+26.1.2 |
+Version **4.0.0** is released for all three Minecraft versions below. Each Minecraft version lives on its own branch of the repository
+(`26.1.2`, `26.3` and `26.4`), and every feature in this README is available on all of them.
 
-Requires **Java 25**. Both loaders are built from the same code (the `common`, `neoforge` and `fabric` modules). Each Minecraft version
-lives on its own branch; this branch is for 26.1.2. See `Changelog.md` for what changed in each release.
+| Minecraft | Branch | NeoForge | Fabric |
+|-----------|--------|----------|--------|
+| **26.1.2** | `26.1.2` | 26.1.2.48-beta or newer | Fabric Loader 0.20.1+ with Fabric API 0.155.3+26.1.2 |
+| **26.3** | `26.3` | the matching 26.3 NeoForge build | Fabric Loader 0.20.1+ with the matching 26.3 Fabric API |
+| **26.4** | `26.4` | 26.4.0.4-beta or newer | Fabric Loader 0.20.1+ with Fabric API 0.169.3+26.4 |
+
+Requires **Java 25**. Both loaders are built from the same code (the `common`, `neoforge` and `fabric` modules); jars are named
+`<loader>-<minecraft version>-<mod version>.jar`. See `Changelog.md` for what changed in each release.
 
 ---
 
@@ -69,6 +76,88 @@ Press **J** (rebindable in Controls) to see which dimensions are locked, what is
 
 **Cheat mode:** with `cheatsEnabled = true`, creative players and operators can toggle requirements by clicking them.
 
+### Randomizer
+*New in 4.0.0.* Everything can be randomized, always within the rules of the challenge.
+
+| Button | Where | What it does |
+|--------|-------|--------------|
+| **Randomize All** | next to *Target Biome* on the first screen | Fills in everything as if you had: the target biome (or none), the *Apply Biome to All Dimensions* toggle, the spawn dimension, which dimensions are locked and every requirement. |
+| **Randomize requirements** | under *Manage Requirements* | Picks a random dimension to lock and replaces the requirements with a random set. Any category can be left out and several can be required. |
+| **Randomize** | next to *Dimension to Lock* | Picks a random dimension to lock (never the one you spawn in). |
+| **Randomize** | next to *Add Selected* in *Manage Requirements* | Adds one random requirement from the category you are on. |
+
+**Amounts.** Items, blocks and mobs get a random amount, based on how hard they are to get:
+
+| Difficulty | Amount | Examples |
+|------------|--------|----------|
+| Normal | 1 - 64 | planks, iron ingots, zombies |
+| Tough | 1 - 16 | netherite, anything that needs another dimension, rare items, strong mobs |
+| Near impossible | 0 - 1 | a trident, an elytra (0 means "not required") |
+
+This is worked out from the game's own data (recipes, loot tables, mob spawns, rarity and health) and nothing is hardcoded, so modded
+content is rated too.
+
+**It never breaks the challenge.** A requirement is never locked behind the dimension it unlocks: if the End is locked, nothing that can
+only be found in the End is chosen to unlock the Nether, and a dimension may only rely on dimensions that are unlocked before it. Bosses
+are never required, and the dimension you spawn in is never locked. Biomes, structures and mobs are exact; for items and blocks this is a
+best-effort analysis of the recipes and loot.
+
+### Challenge Goals
+*New in 4.0.0.* Optional. Press **Challenge Goals** on the Single Biome Challenge screen to set what the player has to achieve to win.
+A world can have several goals; the challenge is complete when **all** of them are done. Each goal is announced in chat when it is completed,
+the last one shows a "Challenge complete!" title, and goals appear at the top of the HUD and on the progress screen.
+
+| Goal | Done when the player... |
+|------|-------------------------|
+| Defeat the Ender Dragon | has killed the dragon |
+| Defeat the Wither | has killed a Wither |
+| Escape the Nether | enters the Overworld (for worlds that start in the Nether) |
+| Reach a Dimension | enters the chosen dimension |
+| Unlock All Dimensions | has completed every dimension lock |
+| Complete All Requirements | has completed every requirement |
+| Obtain an Item | has the chosen item (and amount) in their inventory |
+| Kill a Mob | has killed the chosen mob the chosen number of times |
+| Find a Structure | has found the chosen structure |
+| Visit a Biome | has visited the chosen biome |
+| Survive for Days | has survived the chosen number of days without dying |
+
+Only goals that make sense for the world are offered (no dragon without an End, no "escape the Nether" unless you start there).
+**Randomize** in the goal screen adds a random one, and **Randomize All** may add up to two. The randomizer only picks the big milestones
+(dragon, Wither, reaching a dimension, unlocking everything, completing every requirement, surviving); it never picks "obtain an item",
+"kill a mob", "find a structure" or "visit a biome", because that is what requirements are for. Those four can still be added by hand.
+
+### Export and import presets
+*New in 4.0.0.* A preset is a small JSON file with everything that is set up: the single biome, *Apply Biome to All Dimensions*, the spawn
+dimension, every locked dimension with its requirements and amounts, and the goals. The world seed and vanilla world options are not included.
+
+- **Export:** select a world, press **Edit**, then **Export Single Biome Challenge Config**. The file is saved as
+  `config/singlebiomechallenge/presets/<world>.json` and also inside the world's folder as `singlebiomechallenge_preset.json`.
+- **Import:** on the Single Biome Challenge screen press **Import** (left of **Done**), pick a preset from the list, press **Browse...**
+  to choose a file anywhere on your computer with your system's file window (Windows, macOS, and Linux with zenity or kdialog), or type a
+  path, and press **Import**. Everything is filled in automatically, replacing the current setup.
+- Anything that does not exist in the new world (a biome, dimension, item or mob from a mod that is not installed, a locked spawn
+  dimension, ...) is skipped, and the import screen lists what was skipped and why.
+
+### Requirements HUD and chat
+*New in 4.0.0.*
+
+- **HUD** in the top left: for each locked dimension, what is still to do. Items, blocks and mobs show how many you have out of how many
+  you need (`12/64`), biomes and structures show `Visited` / `Not Visited`. Completed entries turn green.
+- **Ctrl + H** shows or hides it (the key is rebindable in **Controls**; Ctrl has to be held).
+- **Options** (NeoForge: the mod's config screen; Fabric: Mod Menu, which is optional):
+  - *Requirements HUD*: shown or hidden.
+  - *List*: **Show all** lists every locked dimension, **Show next** only the next one to unlock (for example the End only appears once
+    the Nether is unlocked).
+  - *Size*: from 40% to 150%.
+  - *Icons*: **Show Item Icons** (icons only, no names; the default), **Hide Item Icons** (names instead of icons) or
+    **Show Item Icons and Labels** (both).
+- **Format:** `have/need`, for example `12/64` next to an icon, or `Oak Log: 12/64` when names are shown.
+- **Chat:** the full requirement list is posted when you join the world, and every completed requirement (and every unlocked dimension)
+  is announced.
+
+The HUD uses the same data as the progress screen, so it works in singleplayer and when hosting a LAN world; a client connected to a
+dedicated server sees no list.
+
 ### Quality of life
 - **Right-click** any button with a list of options to go back one option (left-click goes forward).
 
@@ -79,12 +168,19 @@ Press **J** (rebindable in Controls) to see which dimensions are locked, what is
 1. Create a new world and click **Single Biome Challenge**.
 2. Search for and **Set** a biome. Turn **Apply Biome to All Dimensions** on if you want the Nether and End changed too.
 3. (Optional) **Add Challenge**, choose the dimension to lock, then **Manage Requirements** to add items, blocks, mobs, biomes or structures.
+   Or press any **Randomize** button, or **Randomize All** to do the whole setup for you.
 4. Press **Done**, choose a **Spawn** dimension if you want, and create the world.
+5. The first time you load the world, the **challenge card** shows everything that is set up (press **Clear** to close it). Then press
+   **Ctrl + H** for the requirements list and **J** for the progress screen.
 
 Progress is saved in the world and checked on the server every second. If you cannot obtain a requirement in your biome, the world has
 to be reset.
 
 ## Configuration
+
+Client options (the requirements HUD list, size and icons, its visibility, and *Challenge Card on First Load*): see *Requirements HUD and
+chat* and *Challenge card* above. On NeoForge they are in the mod's config screen and stored in `singlebiomechallenge-client.toml`; on
+Fabric they are in Mod Menu (optional) and stored in `singlebiomechallenge-client.properties`, both in the `config` folder.
 
 `config/singlebiomechallenge-common.toml` (the same file and key on NeoForge and Fabric):
 
@@ -103,9 +199,11 @@ cheatsEnabled = false
 - The special handling of the End pillars and the Nether's Warped Forest is only for the vanilla Nether and End; a modded dimension simply
   gets the single biome.
 - A world's single biome cannot be changed after it is created.
+- The randomizer's analysis of which items and blocks are obtainable is best effort; if a random requirement turns out to be impossible
+  in your world, remove it in *Manage Requirements* or press **Randomize** again.
 
 ## Notes for server owners
 
 - All progress is tracked server-side; clients cannot change it.
 - Requirements are checked once per second for online players, and progress survives restarts.
-- Test your challenge setup before opening the server, and tell players what the requirements are.
+- Test your challenge setup before opening the server, and tell players what the requirements are (the chat list on join does this).

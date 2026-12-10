@@ -25,12 +25,4 @@ public abstract class StructureMixin {
             cir.setReturnValue(Optional.empty());
         }
     }
-
-    /** A structure that passed the filter above is accepted regardless of the single biome. */
-    @Inject(method = "isValidBiome", at = @At("HEAD"), cancellable = true)
-    private static void singlebiome$forceValidInDimension(Structure.GenerationStub stub, Structure.GenerationContext context, CallbackInfoReturnable<Boolean> cir) {
-        if (StructureRules.isOverridden(context.chunkGenerator())) {
-            cir.setReturnValue(true);
-        }
-    }
 }

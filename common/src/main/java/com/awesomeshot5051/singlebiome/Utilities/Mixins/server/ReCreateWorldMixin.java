@@ -66,6 +66,9 @@ public abstract class ReCreateWorldMixin {
 
                         SingleBiomeAPI.pendingChallenges.clear();
                         SingleBiomeAPI.pendingChallenges.addAll(data.getChallenges());
+                        SingleBiomeAPI.pendingGoals.clear();
+                        SingleBiomeAPI.pendingGoals.addAll(data.getGoals());
+                        SingleBiomeAPI.pendingPackRefresh = !data.getSingleBiomeId().isEmpty();
 
                         SingleBiomeChallenge.LOGGER.info(
                                 "Single Biome Challenge: Successfully cloned challenge settings for: {}", levelId

@@ -1,6 +1,7 @@
 package com.awesomeshot5051.singlebiome.Utilities.client.screens;
 
 import com.awesomeshot5051.singlebiome.Utilities.client.api.*;
+import com.awesomeshot5051.singlebiome.Utilities.randomizer.*;
 import com.awesomeshot5051.singlebiome.Utilities.server.Biomes.*;
 import com.awesomeshot5051.singlebiome.Utilities.server.Blocks.*;
 import com.awesomeshot5051.singlebiome.Utilities.server.Dimensions.*;
@@ -103,13 +104,20 @@ public class RequirementManagementScreen extends Screen {
 
         Button addBtn = Button.builder(Component.literal("Add Selected"),
                         _ -> addSelected())
-                .bounds(centerX - 60, 105, 120, 20)
+                .bounds(centerX + 5, 80, 70, 20)
                 .tooltip(Tooltip.create(Component.literal("Add the currently selected item to your requirements list")))
                 .build();
         addRenderableWidget(addBtn);
 
-        int listStartY = 155;
-        addRenderableWidget(new StringWidget(centerX - 150, 135, 300, 20,
+        Button randomBtn = Button.builder(Component.literal("Randomize"),
+                        _ -> randomizeCurrentCategory())
+                .bounds(centerX + 80, 80, 70, 20)
+                .tooltip(Tooltip.create(Component.literal("Add a random requirement from the current category.\nItems, blocks and mobs also get a random amount, kept realistic for how hard they are to get.")))
+                .build();
+        addRenderableWidget(randomBtn);
+
+        int listStartY = 130;
+        addRenderableWidget(new StringWidget(centerX - 150, 108, 300, 20,
                 Component.literal("Current Requirements:"), font));
 
         if (currentRequirements.isEmpty()) {
@@ -159,7 +167,7 @@ public class RequirementManagementScreen extends Screen {
         resultSelector = CycleButton.builder(Component::literal, initial)
                 .withValues(options)
                 .withTooltip(val -> Tooltip.create(Component.literal("Select the specific requirement from the filtered results")))
-                .create(this.width / 2 - 150, 80, 300, 20,
+                .create(this.width / 2 - 150, 80, 150, 20,
                         Component.literal("Results"),
                         (_, val) -> selectedResult = val);
         addRenderableWidget(resultSelector);
@@ -241,6 +249,32 @@ public class RequirementManagementScreen extends Screen {
         }
     }
 
+    private void randomizeCurrentCategory() {
+        RequirementRoller.Category category = switch (currentTab) {
+            case "Biomes" -> RequirementRoller.Category.BIOME;
+            case "Structures" -> RequirementRoller.Category.STRUCTURE;
+            case "Items" -> RequirementRoller.Category.ITEM;
+            case "Blocks" -> RequirementRoller.Category.BLOCK;
+            case "Mobs" -> RequirementRoller.Category.MOB;
+            default -> null;
+        };
+        if (category == null) return;
+
+        var roller = RandomizerContext.rollerFor(parentScreen.getCreateWorldScreen(), parentScreen.getDimensionId(),
+                parentScreen.getEditingIndex(), RandomizerContext.newRandom());
+        for (int attempt = 0; attempt < 12; attempt++) {
+            String pick = roller.rollOne(category);
+            if (pick == null) return;
+            String id = pick.contains("#") ? pick.substring(0, pick.indexOf('#')) : pick;
+            boolean alreadyRequired = currentRequirements.stream().anyMatch(r -> (r.contains("#") ? r.substring(0, r.indexOf('#')) : r).equals(id));
+            if (!alreadyRequired) {
+                currentRequirements.add(pick);
+                rebuildScreen();
+                return;
+            }
+        }
+    }
+
     private void removeRequirement(String requirement) {
         currentRequirements.remove(requirement);
         rebuildScreen();
@@ -255,10 +289,10 @@ public class RequirementManagementScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         if (this.requirementList != null) {
-            this.requirementList.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            this.requirementList.extractRenderState(graphics);
         }
     }
 
@@ -321,13 +355,13 @@ public class RequirementManagementScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered) {
             extractor.text(Minecraft.getInstance().font, Component.literal("• " + displayRequirement), this.getX() + 5, this.getY() + 6, 0xFFFFFFFF);
 
-            this.deleteBtn.visible = true;
+            this.deleteBtn.setVisible(true);
             this.deleteBtn.setX(this.getX() + this.list.getRowWidth() - 25);
             this.deleteBtn.setY(this.getY() + 2);
-            this.deleteBtn.extractRenderState(extractor, mouseX, mouseY, partialTick);
+            this.deleteBtn.extractRenderState(extractor);
         }
 
         @Override
@@ -338,7 +372,7 @@ public class RequirementManagementScreen extends Screen {
         @Override
         public List<? extends NarratableEntry> narratables() {
             return List.of(new NarratableEntry() {
-                public NarrationPriority narrationPriority() {
+                public NarrationPriority narrationPriority(@NonNull NarrationTrigger trigger) {
                     return NarrationPriority.HOVERED;
                 }
 

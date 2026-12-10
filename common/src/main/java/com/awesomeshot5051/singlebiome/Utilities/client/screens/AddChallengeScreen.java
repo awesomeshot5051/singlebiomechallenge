@@ -1,6 +1,7 @@
 package com.awesomeshot5051.singlebiome.Utilities.client.screens;
 
 import com.awesomeshot5051.singlebiome.Utilities.client.api.*;
+import com.awesomeshot5051.singlebiome.Utilities.randomizer.*;
 import com.awesomeshot5051.singlebiome.Utilities.data.*;
 import com.awesomeshot5051.singlebiome.Utilities.server.Dimensions.*;
 import net.minecraft.client.*;
@@ -66,11 +67,16 @@ public class AddChallengeScreen extends Screen {
 
         dimensionSelector = CycleButton.builder(Component::literal, currentDimensionDisplay)
                 .withValues(dimDisplays)
-                .create(centerX - 120, y, 240, 20,
+                .create(centerX - 120, y, 160, 20,
                         Component.literal("Dimension"),
                         (btn, val) -> currentDimensionDisplay = val); // Updates cache on click
         dimensionSelector.setTooltip(Tooltip.create(Component.literal("The Dimension to lock behind the requirements below")));
         addRenderableWidget(dimensionSelector);
+
+        addRenderableWidget(Button.builder(Component.literal("Randomize"), _ -> randomizeDimension())
+                .bounds(centerX + 45, y, 75, 20)
+                .tooltip(Tooltip.create(Component.literal("Pick a random dimension to lock (never the one you spawn in)")))
+                .build());
 
         y += 40;
 
@@ -84,6 +90,11 @@ public class AddChallengeScreen extends Screen {
                 .bounds(centerX - 100, y + 22, 200, 20).build();
         manageButton.setTooltip(Tooltip.create(Component.literal("Add or edit the requirements to access the locked dimension")));
         addRenderableWidget(manageButton);
+
+        addRenderableWidget(Button.builder(Component.literal("Randomize requirements"), _ -> randomizeRequirements())
+                .bounds(centerX - 100, y + 46, 200, 20)
+                .tooltip(Tooltip.create(Component.literal("Pick a random dimension to lock and replace the requirements with a random set.\nAny category can be left out, and several can be required.")))
+                .build());
 
         // Save/Add button
         String buttonText = editingIndex == null ? "Add Challenge" : "Save Changes";
@@ -107,6 +118,30 @@ public class AddChallengeScreen extends Screen {
     // Filled from the world's dimension registry in init(), so modded dimensions are included.
     List<String> dimDisplays = List.of("Overworld", "The Nether", "The End");
     List<String> dimIds = List.of("minecraft:overworld", "minecraft:the_nether", "minecraft:the_end");
+
+    private void randomizeDimension() {
+        String id = RandomizerContext.randomLockableDimension(parentScreen.getCreateWorldScreen(), RandomizerContext.newRandom());
+        if (id == null) return;
+        currentDimensionDisplay = DimensionOption.displayFor(id);
+        clearWidgets();
+        init();
+    }
+
+    private void randomizeRequirements() {
+        var random = RandomizerContext.newRandom();
+        String id = RandomizerContext.randomLockableDimension(parentScreen.getCreateWorldScreen(), random);
+        if (id == null) return;
+        List<String> requirements = RandomizerContext.randomRequirements(parentScreen.getCreateWorldScreen(), id, editingIndex, random);
+        if (requirements.isEmpty()) return;
+        currentDimensionDisplay = DimensionOption.displayFor(id);
+        setCurrentRequirements(requirements);
+        clearWidgets();
+        init();
+    }
+
+    public Integer getEditingIndex() {
+        return editingIndex;
+    }
 
     private void saveChallenge() {
         // Safety check for Bug 1
@@ -181,7 +216,7 @@ public class AddChallengeScreen extends Screen {
     } // Use whatever your variable is named
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
     }
 }

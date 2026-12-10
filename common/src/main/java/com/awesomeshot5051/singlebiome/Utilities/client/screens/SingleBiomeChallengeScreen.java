@@ -1,6 +1,7 @@
 package com.awesomeshot5051.singlebiome.Utilities.client.screens;
 
 import com.awesomeshot5051.singlebiome.Utilities.client.api.*;
+import com.awesomeshot5051.singlebiome.Utilities.randomizer.*;
 import com.awesomeshot5051.singlebiome.Utilities.data.*;
 import com.awesomeshot5051.singlebiome.Utilities.data.datapack.*;
 import com.awesomeshot5051.singlebiome.Utilities.server.Biomes.*;
@@ -53,8 +54,13 @@ public class SingleBiomeChallengeScreen extends Screen {
         // === CURRENT BIOME LABEL ===
         String currentBiomeName = SingleBiomeAPI.pendingBiome.isEmpty() ? "None (Disabled)" : prettifyName(SingleBiomeAPI.pendingBiome);
         addRenderableWidget(new StringWidget(
-                centerX - 150, 25, 300, 20,
+                centerX - 150, 25, 220, 20,
                 Component.literal("Target Biome: " + currentBiomeName), font));
+
+        addRenderableWidget(Button.builder(Component.literal("Randomize All"), _ -> randomizeAll())
+                .bounds(centerX + 75, 23, 75, 18)
+                .tooltip(Tooltip.create(Component.literal("Randomize everything: target biome, cross-dimension toggle, spawn dimension, locked dimensions and their requirements")))
+                .build());
 
         // === SEARCH BOX ===
         EditBox searchBox = new EditBox(font, centerX - 150, 45, 300, 20, Component.literal("Search Biomes..."));
@@ -105,13 +111,19 @@ public class SingleBiomeChallengeScreen extends Screen {
                         (_, val) -> SingleBiomeAPI.pendingCrossDimension = val);
         addRenderableWidget(crossDimensionToggle);
 
-        // === ADD CHALLENGE BUTTON ===
+        // === ADD CHALLENGE + GOALS ===
         Button addChallengeBtn = Button.builder(Component.literal("Add Challenge"),
                         _ -> Minecraft.getInstance().setScreenAndShow(new AddChallengeScreen(this)))
-                .bounds(centerX - 100, 120, 200, 20)
+                .bounds(centerX - 150, 120, 148, 20)
                 .tooltip(Tooltip.create(Component.literal("Add an extra challenge of having to fulfill specified requirements to access other dimensions")))
                 .build();
         addRenderableWidget(addChallengeBtn);
+
+        addRenderableWidget(Button.builder(Component.literal("Challenge Goals (" + SingleBiomeAPI.pendingGoals.size() + ")"),
+                        _ -> Minecraft.getInstance().setScreenAndShow(new GoalScreen(this)))
+                .bounds(centerX + 2, 120, 148, 20)
+                .tooltip(Tooltip.create(Component.literal("Optional: set what the player has to achieve to win (defeat the dragon, obtain an item, ...)")))
+                .build());
 
 
         // === CHALLENGE LIST ===
@@ -131,7 +143,13 @@ public class SingleBiomeChallengeScreen extends Screen {
             }
         }
 
-        // === DONE BUTTON ===
+        // === IMPORT BUTTON (left of Done) ===
+        addRenderableWidget(Button.builder(Component.literal("Import"),
+                        _ -> Minecraft.getInstance().setScreenAndShow(new PresetImportScreen(this)))
+                .bounds(centerX - 105, height - 30, 100, 20)
+                .tooltip(Tooltip.create(Component.literal("Import a Single Biome Challenge config exported from another world")))
+                .build());
+
         // === DONE BUTTON ===
         addRenderableWidget(Button.builder(Component.literal("Done"),
                         btn -> {
@@ -140,7 +158,7 @@ public class SingleBiomeChallengeScreen extends Screen {
                             // Reload world creation data so the chosen biome is really used (returns to the Create World screen).
                             com.awesomeshot5051.singlebiome.Utilities.client.WorldgenRefresher.reload(parentScreen);
                         })
-                .bounds(centerX - 50, height - 30, 100, 20)
+                .bounds(centerX + 5, height - 30, 100, 20)
                 .tooltip(Tooltip.create(Component.literal("Save Challenge Settings and return to World Creation")))
                 .build());
 
@@ -178,6 +196,13 @@ public class SingleBiomeChallengeScreen extends Screen {
         addRenderableWidget(biomeSelector);
     }
 
+    private void randomizeAll() {
+        List<String> biomeIds = allBiomes.stream().map(BiomeOption::id).toList();
+        RandomizerContext.randomizeAll(parentScreen, biomeIds, RandomizerContext.newRandom());
+        selectedResult = "";
+        rebuildScreen();
+    }
+
     private void rebuildScreen() {
         if (biomeSelector != null) {
             selectedResult = biomeSelector.getValue();
@@ -188,10 +213,10 @@ public class SingleBiomeChallengeScreen extends Screen {
     // ── Boilerplate ────────────────────────────────────────────────────────
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         if (this.challengeList != null) {
-            this.challengeList.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            this.challengeList.extractRenderState(graphics);
         }
     }
 
@@ -251,18 +276,18 @@ public class SingleBiomeChallengeScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered) {
             extractor.text(Minecraft.getInstance().font, Component.literal("→ " + prettifyName(challenge.dimensionId())), this.getX() + 5, this.getY() + 10, 0xFFFFFFFF);
 
-            this.editBtn.visible = true;
+            this.editBtn.setVisible(true);
             this.editBtn.setX(this.getX() + this.list.getRowWidth() - 50);
             this.editBtn.setY(this.getY() + 4);
-            this.editBtn.extractRenderState(extractor, mouseX, mouseY, partialTick);
+            this.editBtn.extractRenderState(extractor);
 
-            this.deleteBtn.visible = true;
+            this.deleteBtn.setVisible(true);
             this.deleteBtn.setX(this.getX() + this.list.getRowWidth() - 25);
             this.deleteBtn.setY(this.getY() + 4);
-            this.deleteBtn.extractRenderState(extractor, mouseX, mouseY, partialTick);
+            this.deleteBtn.extractRenderState(extractor);
         }
 
         @Override
@@ -273,7 +298,7 @@ public class SingleBiomeChallengeScreen extends Screen {
         @Override
         public @NonNull List<? extends NarratableEntry> narratables() {
             return List.of(new NarratableEntry() {
-                public @NonNull NarrationPriority narrationPriority() {
+                public @NonNull NarrationPriority narrationPriority(@NonNull NarrationTrigger trigger) {
                     return NarrationPriority.HOVERED;
                 }
 

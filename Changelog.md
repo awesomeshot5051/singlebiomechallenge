@@ -1,6 +1,75 @@
 # Changelog
 
-Versions are listed newest first. This is the changelog for the `26.1.2` branch (Minecraft 26.1.2, NeoForge 26.1.2.48-beta, Fabric API 0.155.3+26.1.2).
+Versions are listed newest first. This is the changelog for the `26.4` branch (Minecraft 26.4, NeoForge 26.4.0.4-beta, Fabric API 0.169.3+26.4).
+
+## 4.0.0
+
+### Added
+- **Randomizer.** Everything can be randomized, always within the rules of the challenge:
+  - *Randomize All* (next to Target Biome on the first screen) fills in the target biome (or none), the cross-dimension toggle, the spawn
+    dimension, which dimensions are locked and every requirement, as if you had filled it in yourself.
+  - *Randomize requirements* (under Manage Requirements) picks a random dimension to lock and replaces the requirements with a random set.
+    Any category (biomes, structures, items, blocks, mobs) may be left out and several may be required.
+  - *Randomize* (next to Dimension to Lock) picks a random dimension to lock; it never picks the dimension you spawn in.
+  - *Randomize* (under Add Selected on Manage Requirements) adds one random requirement from the current category.
+  - Amounts are rolled from how hard something is to get: 1-64 normally, 1-16 for tough things (rare, or only reachable through another
+    dimension, like netherite), 0-1 for near impossible things (loot- or boss-only drops, like a trident; 0 means "not required").
+    This is worked out from the game's data (recipes, loot tables, spawns, rarity, health), nothing is hardcoded, so modded content works too.
+  - A requirement is never locked behind the dimension it unlocks: biomes, structures, mobs, blocks and items that need a still-locked
+    dimension are never chosen (best effort for items and blocks), bosses are never required, and a dimension may only rely on dimensions
+    that are unlocked before it.
+- **Requirements HUD** in the top left: for each locked dimension, what is still to do. Items, blocks and mobs show their icon and
+  `have/need`, e.g. `12/64` (no name by default; with names it reads `Oak Log: 12/64`); biomes and structures show `Visited` / `Not Visited`. Toggle with Ctrl + H (the key is rebindable
+  in Controls). Options, in the NeoForge config screen and, on Fabric, in Mod Menu (optional):
+  - *List*: **Show all** lists every locked dimension, **Show next** only the next one to unlock.
+  - *Size*: 40% to 150% (default 70%).
+  - *Icons*: **Show Item Icons**, **Hide Item Icons** (names instead) or **Show Item Icons and Labels**.
+- **Challenge goals** (optional, several allowed, all must be done): Defeat the Ender Dragon, Defeat the Wither, Escape the Nether, Reach a
+  Dimension, Unlock All Dimensions, Complete All Requirements, Obtain an Item, Kill a Mob, Find a Structure, Visit a Biome, Survive for
+  Days. Set with the new *Challenge Goals* button, shown at the top of the HUD and on the progress screen, announced in chat, with a
+  "Challenge complete!" title when the last one is done. Goals are saved with the world and carried over by Re-Create World. The
+  randomizer only picks the milestone goals that fit the world (never the dragon without an End), not the item / mob / structure / biome
+  ones, which duplicate requirements.
+- **Export / import presets.** *Export Single Biome Challenge Config* on the world's Edit screen writes a JSON preset (single biome, all
+  dimensions toggle, spawn dimension, locks, requirements, goals) to `config/singlebiomechallenge/presets` and into the world folder.
+  *Import* (left of Done) lists the saved presets, has a *Browse...* button that opens your system's file window, and fills everything in;
+  whatever does not exist in the new world is skipped and listed.
+- **Challenge card.** A full-screen summary (biome, spawn, locked dimensions, requirements, goals) shown once the first time you load into
+  a new world, with *Clear*, *Export Text* (file + clipboard) and *Export Screenshot* buttons. Optional: *Challenge Card on First Load* in
+  the NeoForge config screen / Mod Menu.
+- **Chat.** The full requirement list is posted when you join a world, and every completed requirement (and unlocked dimension) is announced.
+- README rewritten to cover every 4.0.0 feature; 4.0.0 is released for Minecraft 26.1.2, 26.3 and 26.4.
+- Unit tests (`./gradlew :common:test`) that check the generated data pack, the randomizer against the real game data (including that no
+  randomized challenge can be soft locked), goals, presets and the challenge card.
+- Options for the HUD and the challenge card are stored per loader (`singlebiomechallenge-client.toml` on NeoForge,
+  `singlebiomechallenge-client.properties` on Fabric).
+
+### Changed
+- Import has a **Browse...** button that opens your system's file window.
+- Translations for the new text: the NeoForge config screen (names, descriptions and option values), the Controls entries and the Mod Menu description.
+- HUD counters read `12/64` (or `Oak Log: 12/64` with names) instead of `x 12/64`.
+- Fabric: Mod Menu is a suggested (optional) mod and is available in the development run; it is never bundled.
+- Manage Requirements: the results selector is shorter and sits on one line with *Add Selected* and *Randomize*, which gives the
+  requirements list more room.
+- Updated to Minecraft 26.4: new GUI render API, surface rules moved to the new material-rule system, new NeoForge config types, and moved
+  structure biome check.
+
+### Fixed
+- Right-click to go back on option buttons did not work: Minecraft 26.4 renumbered the mouse buttons (left is 1, right is 3), and the
+  mod still used the old numbers.
+- *Export Single Biome Challenge Config* was missing from the Edit World screen (the button was added to the layout but never registered
+  as a widget on some setups); it is now added when the screen opens.
+- The goal randomizer no longer picks goals that duplicate requirements (obtain an item, kill a mob, find a structure, visit a biome) or
+  goals that finish together (unlock all dimensions + complete all requirements, escape the Nether + reach the Overworld). Added a
+  *Defeat the Wither* goal.
+- Import and Done are now centered around the middle of the screen with a gap between them.
+- Starting in the End with the Overworld not locked: the End's exit portal sent you back to the End (your respawn point was set there).
+  The respawn point is now only set in the End while the Overworld is locked.
+- The randomizer could create challenges that can never be finished, for example starting in the End with the Overworld locked behind a
+  Nether biome. It now follows how travel really works (the Overworld is the hub between the Nether and the End), every randomizer button
+  only asks for things reachable at that point, and Randomize All double-checks the whole result and drops any lock that could not be unlocked.
+- Re-Create World now carries the single biome over to the new world (the data pack was never written, so the copy generated as a normal world).
+- The generated data pack declared an outdated pack format, so Minecraft 26.4 could treat it as incompatible and not apply the biome.
 
 ## 3.1.0
 

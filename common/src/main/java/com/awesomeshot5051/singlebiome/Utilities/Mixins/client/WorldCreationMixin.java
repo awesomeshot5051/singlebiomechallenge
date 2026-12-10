@@ -35,6 +35,18 @@ public abstract class WorldCreationMixin extends Screen {
         // Reset the tracker on screen init/resize
         this.singleBiome$targetWidget = null;
 
+        // Re-Create World: the copied biome only exists in memory, so write the virtual pack and reload the
+        // world creation context (exactly what the challenge screen's Done button does) before anything is generated.
+        if (SingleBiomeAPI.pendingPackRefresh) {
+            SingleBiomeAPI.pendingPackRefresh = false;
+            CreateWorldScreen self = (CreateWorldScreen) (Object) this;
+            Minecraft.getInstance().execute(() -> {
+                var settings = self.getUiState().getSettings();
+                com.awesomeshot5051.singlebiome.Utilities.data.datapack.DataPackWriter.updateVirtualPackState(settings.worldgenLoadContext(), settings.datapackDimensions());
+                com.awesomeshot5051.singlebiome.Utilities.client.WorldgenRefresher.reload(self);
+            });
+        }
+
         // Native injection using addRenderableWidget.
         // Initial bounds don't matter because the render tracker instantly positions it.
         this.singleBiome$challengeButton = this.addRenderableWidget(Button.builder(
@@ -63,7 +75,7 @@ public abstract class WorldCreationMixin extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void singleBiome$trackVanillaButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void singleBiome$trackVanillaButton(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (this.singleBiome$challengeButton != null && this.singleBiome$startingDimButton != null) {
 
             // Search the nested layout tree for the vanilla button
@@ -85,11 +97,11 @@ public abstract class WorldCreationMixin extends Screen {
                 this.singleBiome$startingDimButton.setY(this.singleBiome$challengeButton.getY() + this.singleBiome$challengeButton.getHeight() + 4);
 
                 // Inherit visibility so it cleanly disappears if the user switches to the "World" tab
-                this.singleBiome$challengeButton.visible = this.singleBiome$targetWidget.visible;
-                this.singleBiome$startingDimButton.visible = this.singleBiome$targetWidget.visible;
+                this.singleBiome$challengeButton.setVisible(this.singleBiome$targetWidget.isVisible());
+                this.singleBiome$startingDimButton.setVisible(this.singleBiome$targetWidget.isVisible());
             } else {
-                this.singleBiome$challengeButton.visible = false;
-                this.singleBiome$startingDimButton.visible = false;
+                this.singleBiome$challengeButton.setVisible(false);
+                this.singleBiome$startingDimButton.setVisible(false);
             }
         }
     }

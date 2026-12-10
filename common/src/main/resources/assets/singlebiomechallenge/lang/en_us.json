@@ -1,5 +1,40 @@
 {
   "key.singlebiomechallenge.main": "Single Biome Challenge",
   "key.singlebiomechallenge.open_progress": "Open Challenge Progress",
-  "singlebiomechallenge.configuration.cheatsEnabled": "Enable Cheats"
+  "key.singlebiomechallenge.toggle_hud": "Toggle Requirements HUD (hold Ctrl)",
+
+  "singlebiomechallenge.configuration.title": "Single Biome Challenge",
+  "singlebiomechallenge.configuration.section.singlebiomechallenge.common.toml": "Game Options",
+  "singlebiomechallenge.configuration.section.singlebiomechallenge.common.toml.title": "Single Biome Challenge Game Options",
+  "singlebiomechallenge.configuration.section.singlebiomechallenge.local.toml": "Game Options",
+  "singlebiomechallenge.configuration.section.singlebiomechallenge.local.toml.title": "Single Biome Challenge Game Options",
+  "singlebiomechallenge.configuration.section.singlebiomechallenge.client.toml": "Requirements HUD",
+  "singlebiomechallenge.configuration.section.singlebiomechallenge.client.toml.title": "Single Biome Challenge Requirements HUD",
+
+  "singlebiomechallenge.configuration.cheatsEnabled": "Enable Cheats",
+  "singlebiomechallenge.configuration.cheatsEnabled.tooltip": "Let creative players and operators toggle challenge progress in the progress screen. This does not enable commands.",
+
+  "singlebiomechallenge.configuration.hudVisible": "Show Requirements HUD",
+  "singlebiomechallenge.configuration.hudVisible.tooltip": "Show the requirements list in the top left corner. Press Ctrl + the key set in Controls to toggle it in game.",
+  "singlebiomechallenge.configuration.hudMode": "Dimensions Listed",
+  "singlebiomechallenge.configuration.hudMode.tooltip": "Show all: every locked dimension. Show next: only the next dimension to unlock.",
+  "singlebiomechallenge.configuration.hudMode.SHOW_ALL": "Show all",
+  "singlebiomechallenge.configuration.hudMode.SHOW_NEXT": "Show next",
+  "singlebiomechallenge.configuration.hudMode.show_all": "Show all",
+  "singlebiomechallenge.configuration.hudMode.show_next": "Show next",
+  "singlebiomechallenge.configuration.hudScale": "HUD Size (%)",
+  "singlebiomechallenge.configuration.hudScale.tooltip": "How big the requirements list is drawn, in percent.",
+  "singlebiomechallenge.configuration.hudIcons": "Item Icons",
+  "singlebiomechallenge.configuration.hudIcons.tooltip": "Show icons only, hide icons (names instead), or show icons and names.",
+  "singlebiomechallenge.configuration.hudIcons.ICONS": "Show Item Icons",
+  "singlebiomechallenge.configuration.hudIcons.HIDDEN": "Hide Item Icons",
+  "singlebiomechallenge.configuration.hudIcons.ICONS_AND_LABELS": "Show Item Icons and Labels",
+  "singlebiomechallenge.configuration.hudIcons.icons": "Show Item Icons",
+  "singlebiomechallenge.configuration.hudIcons.hidden": "Hide Item Icons",
+  "singlebiomechallenge.configuration.hudIcons.icons_and_labels": "Show Item Icons and Labels",
+
+  "singlebiomechallenge.configuration.showSummaryCard": "Challenge Card on First Load",
+  "singlebiomechallenge.configuration.showSummaryCard.tooltip": "Show the challenge card (biome, spawn, locked dimensions, requirements and goals) the first time you load into a new world.",
+
+  "modmenu.descriptionTranslation.singlebiomechallenge": "Generate single biome worlds and lock dimensions behind requirements, with a randomizer, goals and presets."
 }

@@ -59,6 +59,11 @@ public class NeoForgeEvents {
     }
 
     @SubscribeEvent
+    public static void onPlayerJoin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) ChallengeMessages.sendOverview(player);
+    }
+
+    @SubscribeEvent
     public static void onEntityKilled(LivingDeathEvent event) {
         ChallengeProgressManager.onEntityKilled(event.getEntity(), event.getSource());
     }

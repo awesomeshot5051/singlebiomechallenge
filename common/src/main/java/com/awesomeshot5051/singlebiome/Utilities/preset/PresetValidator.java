@@ -70,7 +70,16 @@ public final class PresetValidator {
             else problems.add("Goal skipped: " + problem);
         }
 
-        return new Result(new ChallengePreset(biome, preset.crossDimension(), start, challenges, goals), problems);
+        ChallengePreset.WorldSettings world = preset.world();
+        if (world != null && (!oneOf(world.gameMode(), "SURVIVAL", "HARDCORE", "CREATIVE") || !oneOf(world.difficulty(), "PEACEFUL", "EASY", "NORMAL", "HARD"))) {
+            problems.add("The world settings have an unknown game mode or difficulty: they were not imported");
+            world = null;
+        }
+        return new Result(new ChallengePreset(biome, preset.crossDimension(), start, challenges, goals, world), problems);
+    }
+
+    private static boolean oneOf(String value, String... allowed) {
+        return Arrays.asList(allowed).contains(value);
     }
 
     /** Null if the requirement is usable, otherwise why not. */

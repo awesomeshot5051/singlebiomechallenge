@@ -11,7 +11,28 @@ import java.util.*;
  * The world seed and vanilla world options are deliberately not part of it.
  */
 public record ChallengePreset(String biome, boolean crossDimension, String startingDimension,
-                              List<DimensionChallenge> challenges, List<ChallengeGoal> goals) {
+                              List<DimensionChallenge> challenges, List<ChallengeGoal> goals, WorldSettings world) {
+
+    /**
+     * Optional vanilla world settings stored with a preset (the seed, game mode and so on).
+     *
+     * @param seed the seed as typed on the Create World screen ("" for a random one)
+     * @param gameMode SURVIVAL, HARDCORE or CREATIVE
+     * @param difficulty PEACEFUL, EASY, NORMAL or HARD
+     */
+    public record WorldSettings(String seed, String gameMode, String difficulty, boolean allowCommands,
+                                boolean generateStructures, boolean bonusChest) {
+    }
+
+    /** A preset without world settings. */
+    public ChallengePreset(String biome, boolean crossDimension, String startingDimension,
+                           List<DimensionChallenge> challenges, List<ChallengeGoal> goals) {
+        this(biome, crossDimension, startingDimension, challenges, goals, null);
+    }
+
+    public ChallengePreset withWorld(WorldSettings settings) {
+        return new ChallengePreset(biome, crossDimension, startingDimension, challenges, goals, settings);
+    }
 
     public static final int VERSION = 1;
 
@@ -54,6 +75,17 @@ public record ChallengePreset(String biome, boolean crossDimension, String start
             goalArray.add(entry);
         }
         root.add("goals", goalArray);
+
+        if (world != null) {
+            JsonObject settings = new JsonObject();
+            settings.addProperty("seed", world.seed());
+            settings.addProperty("gameMode", world.gameMode());
+            settings.addProperty("difficulty", world.difficulty());
+            settings.addProperty("allowCommands", world.allowCommands());
+            settings.addProperty("generateStructures", world.generateStructures());
+            settings.addProperty("bonusChest", world.bonusChest());
+            root.add("worldSettings", settings);
+        }
         return root;
     }
 
@@ -99,11 +131,22 @@ public record ChallengePreset(String biome, boolean crossDimension, String start
             }
         }
 
+        WorldSettings world = null;
+        if (root.has("worldSettings") && root.get("worldSettings").isJsonObject()) {
+            JsonObject w = root.getAsJsonObject("worldSettings");
+            world = new WorldSettings(string(w, "seed", ""), string(w, "gameMode", "SURVIVAL"), string(w, "difficulty", "NORMAL"),
+                    bool(w, "allowCommands", false), bool(w, "generateStructures", true), bool(w, "bonusChest", false));
+        }
+
         return new ChallengePreset(
                 string(root, "singleBiome", ""),
                 root.has("applyBiomeToAllDimensions") && root.get("applyBiomeToAllDimensions").getAsBoolean(),
                 string(root, "spawnDimension", "minecraft:overworld"),
-                challenges, goals);
+                challenges, goals, world);
+    }
+
+    private static boolean bool(JsonObject root, String key, boolean fallback) {
+        return root.has(key) && root.get(key).isJsonPrimitive() ? root.get(key).getAsBoolean() : fallback;
     }
 
     private static String string(JsonObject root, String key, String fallback) {

@@ -143,13 +143,6 @@ public class SingleBiomeChallengeScreen extends Screen {
             }
         }
 
-        // === IMPORT BUTTON (left of Done) ===
-        addRenderableWidget(Button.builder(Component.literal("Import"),
-                        _ -> Minecraft.getInstance().setScreenAndShow(new PresetImportScreen(this)))
-                .bounds(centerX - 105, height - 30, 100, 20)
-                .tooltip(Tooltip.create(Component.literal("Import a Single Biome Challenge config exported from another world")))
-                .build());
-
         // === DONE BUTTON ===
         addRenderableWidget(Button.builder(Component.literal("Done"),
                         btn -> {
@@ -158,7 +151,7 @@ public class SingleBiomeChallengeScreen extends Screen {
                             // Reload world creation data so the chosen biome is really used (returns to the Create World screen).
                             com.awesomeshot5051.singlebiome.Utilities.client.WorldgenRefresher.reload(parentScreen);
                         })
-                .bounds(centerX + 5, height - 30, 100, 20)
+                .bounds(centerX - 50, height - 30, 100, 20)
                 .tooltip(Tooltip.create(Component.literal("Save Challenge Settings and return to World Creation")))
                 .build());
 

@@ -41,9 +41,9 @@ public abstract class EditWorldScreenMixin extends Screen {
     @Inject(method = "init", at = @At("HEAD"))
     private void singlebiome$addExportButton(CallbackInfo ci) {
         if (this.singlebiome$exportButton == null) {
-            this.singlebiome$exportButton = Button.builder(Component.literal("Export Single Biome Challenge Config"), b -> singlebiome$export(b))
+            this.singlebiome$exportButton = Button.builder(Component.literal("Export Single Biome Challenge Config..."), b -> singlebiome$export(b))
                     .width(200)
-                    .tooltip(Tooltip.create(Component.literal("Save this world's Single Biome Challenge setup as a preset file you can import when creating a world")))
+                    .tooltip(Tooltip.create(Component.literal("Export this world's Single Biome Challenge setup as a preset file or a code you can import when creating a world")))
                     .build();
 
             // Put the button above the last row (Save / Cancel) instead of below it.
@@ -63,18 +63,6 @@ public abstract class EditWorldScreenMixin extends Screen {
 
     @Unique
     private void singlebiome$export(Button button) {
-        try {
-            Optional<ChallengePreset> preset = WorldPresetReader.read(this.levelAccess);
-            if (preset.isEmpty()) {
-                button.setMessage(Component.literal("This world has no challenge data"));
-                return;
-            }
-            Path shared = PresetStore.writeShared(preset.get(), this.levelAccess.getLevelId());
-            PresetStore.writeIntoWorld(preset.get(), this.levelAccess.getLevelPath(net.minecraft.world.level.storage.LevelResource.ROOT));
-            button.setMessage(Component.literal("Exported to presets/" + shared.getFileName()));
-        } catch (Exception e) {
-            SingleBiomeChallenge.LOGGER.error("Could not export the challenge config", e);
-            button.setMessage(Component.literal("Export failed (see log)"));
-        }
+        net.minecraft.client.Minecraft.getInstance().setScreenAndShow(new com.awesomeshot5051.singlebiome.Utilities.client.screens.ExportScreen(this, this.levelAccess));
     }
 }

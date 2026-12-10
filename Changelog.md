@@ -2,6 +2,38 @@
 
 Versions are listed newest first. This is the changelog for the `26.4` branch (Minecraft 26.4, NeoForge 26.4.0.4-beta, Fabric API 0.169.3+26.4).
 
+## 4.1.0
+
+### Added
+- **Export screen, export codes and world settings.** *Export Single Biome Challenge Config...* on the world's Edit screen now opens an
+  export screen:
+  - pick the folder to save in (type or paste a path, or *Browse...* for your system's folder window),
+  - choose whether to include the vanilla **world settings** (seed, game mode, difficulty, allow cheats, generate structures, bonus chest),
+  - *Export File* writes the JSON preset (a copy is also kept in the world folder), and
+  - *Create Export Code* makes a one-line code (`SBC1-...`, the preset compressed to text, a few hundred characters) that is shown and
+    copied to the clipboard.
+- **Import Custom Challenge** on the Create World screen (to the right of *Single Biome Challenge*): pick a saved preset, *Browse...* for a
+  file anywhere on your computer, or paste an export code. World settings in a preset are applied too, and anything that does not exist in
+  the new world is skipped and listed.
+
+### Changed
+- The import button moved from the Single Biome Challenge screen to the Create World screen and is now called *Import Custom Challenge*.
+  The two buttons share one row with the gap exactly in the middle, and *Done* is centered on the challenge screen again.
+- Challenge Goals screen: *Add Goal* and *Randomize* are centered directly under the goal selector.
+- Documentation: how to change the Fabric client options without Mod Menu (edit `config/singlebiomechallenge-client.properties`), that the
+  HUD list, challenge card and progress screen are not available on dedicated servers, and that *Survive for Days* counts Minecraft days
+  (20 real minutes each).
+- Fabric: the Minecraft version range in `fabric.mod.json` is generated from `minecraft_version` in `gradle.properties`.
+- Build tools updated: ModDevGradle 2.0.150 and Gradle 9.9.3.
+
+### Fixed
+- *Export Single Biome Challenge Config* did not show up on the Edit World screen on NeoForge; the button is now created and registered
+  every time the screen opens.
+- The randomizer's soft-lock check was too generous about structures: it counted Overworld structures (ocean monuments, swamp huts,
+  abandoned camps) as available in the End and Nether because they are *allowed* to generate there, so a world could start in the End with
+  the Overworld locked behind a guardian, a cat and Overworld items. A structure now only counts in its own dimension, and a world like
+  that is a test.
+
 ## 4.0.0
 
 ### Added

@@ -22,6 +22,8 @@ public abstract class WorldCreationMixin extends Screen {
     @Unique
     private Button singleBiome$challengeButton;
     @Unique
+    private Button singleBiome$importButton;
+    @Unique
     private CycleButton<String> singleBiome$startingDimButton;
     @Unique
     private AbstractWidget singleBiome$targetWidget;
@@ -54,6 +56,11 @@ public abstract class WorldCreationMixin extends Screen {
                 _ -> Minecraft.getInstance().setScreenAndShow(new SingleBiomeChallengeScreen((CreateWorldScreen) (Object) this))
         ).tooltip(Tooltip.create(Component.literal("Set up a Single Biome Challenge"))).bounds(0, 0, 210, 20).build());
 
+        this.singleBiome$importButton = this.addRenderableWidget(Button.builder(
+                Component.literal("Import Custom Challenge"),
+                _ -> Minecraft.getInstance().setScreenAndShow(new PresetImportScreen((CreateWorldScreen) (Object) this))
+        ).tooltip(Tooltip.create(Component.literal("Import a challenge from a preset file or an export code"))).bounds(0, 0, 100, 20).build());
+
         // Setup the starting dimension cyclic button: every dimension of the world (modded ones included)
         List<DimensionOption> dimensionOptions = DimensionOption.getAll((CreateWorldScreen) (Object) this);
         List<String> dimDisplays = dimensionOptions.stream().map(o -> "Spawn: " + o.displayName()).toList();
@@ -76,7 +83,7 @@ public abstract class WorldCreationMixin extends Screen {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void singleBiome$trackVanillaButton(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        if (this.singleBiome$challengeButton != null && this.singleBiome$startingDimButton != null) {
+        if (this.singleBiome$challengeButton != null && this.singleBiome$startingDimButton != null && this.singleBiome$importButton != null) {
 
             // Search the nested layout tree for the vanilla button
             if (this.singleBiome$targetWidget == null) {
@@ -85,22 +92,32 @@ public abstract class WorldCreationMixin extends Screen {
 
             // Lock our custom button's layout to the vanilla button's live layout
             if (this.singleBiome$targetWidget != null) {
-                this.singleBiome$challengeButton.setX(this.singleBiome$targetWidget.getX());
-                this.singleBiome$challengeButton.setWidth(this.singleBiome$targetWidget.getWidth());
+                // The two challenge buttons share one row, centred on the vanilla button, with the gap exactly in the middle.
+                int gap = 4;
+                int rowWidth = Math.max(this.singleBiome$targetWidget.getWidth(), 320);
+                int half = (rowWidth - gap) / 2;
+                int centre = this.singleBiome$targetWidget.getX() + this.singleBiome$targetWidget.getWidth() / 2;
+                int rowY = this.singleBiome$targetWidget.getY() + this.singleBiome$targetWidget.getHeight() + 4;
 
-                // Position exactly 4 pixels below the vanilla button
-                this.singleBiome$challengeButton.setY(this.singleBiome$targetWidget.getY() + this.singleBiome$targetWidget.getHeight() + 4);
+                this.singleBiome$challengeButton.setX(centre - gap / 2 - half);
+                this.singleBiome$challengeButton.setWidth(half);
+                this.singleBiome$challengeButton.setY(rowY);
+                this.singleBiome$importButton.setX(centre + gap / 2 + (gap % 2));
+                this.singleBiome$importButton.setWidth(half);
+                this.singleBiome$importButton.setY(rowY);
 
-                // Position the dimension selector exactly 4 pixels below the challenge button
-                this.singleBiome$startingDimButton.setX(this.singleBiome$challengeButton.getX());
-                this.singleBiome$startingDimButton.setWidth(this.singleBiome$challengeButton.getWidth());
+                // Position the dimension selector exactly 4 pixels below the row, as wide as the vanilla button
+                this.singleBiome$startingDimButton.setX(this.singleBiome$targetWidget.getX());
+                this.singleBiome$startingDimButton.setWidth(this.singleBiome$targetWidget.getWidth());
                 this.singleBiome$startingDimButton.setY(this.singleBiome$challengeButton.getY() + this.singleBiome$challengeButton.getHeight() + 4);
 
                 // Inherit visibility so it cleanly disappears if the user switches to the "World" tab
                 this.singleBiome$challengeButton.setVisible(this.singleBiome$targetWidget.isVisible());
+                this.singleBiome$importButton.setVisible(this.singleBiome$targetWidget.isVisible());
                 this.singleBiome$startingDimButton.setVisible(this.singleBiome$targetWidget.isVisible());
             } else {
                 this.singleBiome$challengeButton.setVisible(false);
+                this.singleBiome$importButton.setVisible(false);
                 this.singleBiome$startingDimButton.setVisible(false);
             }
         }

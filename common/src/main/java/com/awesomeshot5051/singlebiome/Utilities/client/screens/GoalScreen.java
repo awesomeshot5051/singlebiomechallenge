@@ -35,6 +35,7 @@ public class GoalScreen extends Screen {
     private String amountText = "1";
 
     private CycleButton<String> resultSelector;
+    private int resultsY = 124;
 
     public GoalScreen(SingleBiomeChallengeScreen parent) {
         super(Component.literal("Challenge Goals"));
@@ -64,8 +65,19 @@ public class GoalScreen extends Screen {
                     init();
                 }));
 
+        // Add Goal and Randomize sit directly under the goal selector, centred with an even gap.
+        addRenderableWidget(Button.builder(Component.literal("Add Goal"), _ -> addGoal())
+                .bounds(centerX - 150, 72, 148, 20)
+                .tooltip(Tooltip.create(Component.literal("Add this goal")))
+                .build());
+        addRenderableWidget(Button.builder(Component.literal("Randomize"), _ -> randomGoal())
+                .bounds(centerX + 2, 72, 148, 20)
+                .tooltip(Tooltip.create(Component.literal("Add a random goal that fits your setup (for example never the dragon when there is no End)")))
+                .build());
+
+        int y = 100;
         if (type.needsTarget()) {
-            EditBox search = new EditBox(font, centerX - 150, 72, 300, 20, Component.literal("Search..."));
+            EditBox search = new EditBox(font, centerX - 150, y, 300, 20, Component.literal("Search..."));
             search.setValue(query);
             search.setResponder(text -> {
                 query = text;
@@ -73,35 +85,30 @@ public class GoalScreen extends Screen {
                 refreshResults();
             });
             addRenderableWidget(search);
+            resultsY = y + 24;
             refreshResults();
+            y += 48;
         }
-
-        int rowY = 120;
         if (type.needsAmount()) {
-            EditBox amount = new EditBox(font, centerX - 150, rowY, 60, 20, Component.literal("Amount"));
+            EditBox amount = new EditBox(font, centerX - 50, y, 100, 20, Component.literal("Amount"));
             amount.setValue(amountText);
-            amount.setTooltip(Tooltip.create(Component.literal(type == ChallengeGoal.Type.SURVIVE_DAYS ? "Days to survive without dying" : "How many")));
+            amount.setHint(Component.literal(type == ChallengeGoal.Type.SURVIVE_DAYS ? "Minecraft days" : "Amount"));
+            amount.setTooltip(Tooltip.create(Component.literal(type == ChallengeGoal.Type.SURVIVE_DAYS
+                    ? "Minecraft days to survive without dying (one day is 20 real minutes)" : "How many")));
             amount.setResponder(text -> {
                 if (!text.matches("\\d*")) amount.setValue(text.replaceAll("\\D", ""));
                 else amountText = text;
             });
             addRenderableWidget(amount);
+            y += 28;
         }
-        addRenderableWidget(Button.builder(Component.literal("Add Goal"), _ -> addGoal())
-                .bounds(centerX - 85, rowY, 115, 20)
-                .tooltip(Tooltip.create(Component.literal("Add this goal")))
-                .build());
-        addRenderableWidget(Button.builder(Component.literal("Randomize"), _ -> randomGoal())
-                .bounds(centerX + 35, rowY, 115, 20)
-                .tooltip(Tooltip.create(Component.literal("Add a random goal that fits your setup (for example never the dragon when there is no End)")))
-                .build());
 
-        addRenderableWidget(new StringWidget(centerX - 150, 148, 300, 20, Component.literal("Current goals:"), font));
+        addRenderableWidget(new StringWidget(centerX - 150, y + 4, 300, 20, Component.literal("Current goals:"), font));
+        y += 24;
         List<ChallengeGoal> goals = SingleBiomeAPI.pendingGoals;
         if (goals.isEmpty()) {
-            addRenderableWidget(new StringWidget(centerX - 150, 168, 300, 20, Component.literal("§7None (the challenge has no goal)"), font));
+            addRenderableWidget(new StringWidget(centerX - 150, y, 300, 20, Component.literal("§7None (the challenge has no goal)"), font));
         }
-        int y = 168;
         for (int i = 0; i < goals.size() && y < this.height - 55; i++) {
             final int index = i;
             addRenderableWidget(new StringWidget(centerX - 150, y + 3, 270, 20, Component.literal("§d★ §f" + goals.get(i).describe()), font));
@@ -145,7 +152,7 @@ public class GoalScreen extends Screen {
         selected = initial;
         resultSelector = CycleButton.builder(Component::literal, initial)
                 .withValues(names)
-                .create(this.width / 2 - 150, 96, 300, 20, Component.literal("Target"), (_, value) -> selected = value);
+                .create(this.width / 2 - 150, resultsY, 300, 20, Component.literal("Target"), (_, value) -> selected = value);
         addRenderableWidget(resultSelector);
     }
 

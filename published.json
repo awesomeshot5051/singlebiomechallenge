@@ -5,11 +5,13 @@
         "fabric|26.1.2|3.1.0",
         "fabric|26.3|2.10.0",
         "fabric|26.3|3.0.0",
+        "fabric|26.4|4.0.0",
         "neoforge|26.1.2|2.10.0",
         "neoforge|26.1.2|3.0.0",
         "neoforge|26.1.2|3.1.0",
         "neoforge|26.3|2.10.0",
-        "neoforge|26.3|3.0.0"
+        "neoforge|26.3|3.0.0",
+        "neoforge|26.4|4.0.0"
     ],
     "modrinth": [
         "fabric|26.1.2|2.10.0",
@@ -17,10 +19,12 @@
         "fabric|26.1.2|3.1.0",
         "fabric|26.3|2.10.0",
         "fabric|26.3|3.0.0",
+        "fabric|26.4|4.0.0",
         "neoforge|26.1.2|2.10.0",
         "neoforge|26.1.2|3.0.0",
         "neoforge|26.1.2|3.1.0",
         "neoforge|26.3|2.10.0",
-        "neoforge|26.3|3.0.0"
+        "neoforge|26.3|3.0.0",
+        "neoforge|26.4|4.0.0"
     ]
 }

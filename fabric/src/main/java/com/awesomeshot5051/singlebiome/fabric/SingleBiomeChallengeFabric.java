@@ -68,6 +68,9 @@ public class SingleBiomeChallengeFabric implements ModInitializer {
             return true;
         });
 
+        // --- Chat: the requirement list when joining ---
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ChallengeMessages.sendOverview(handler.getPlayer()));
+
         // --- Network ---
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(ToggleChallengePayload.TYPE, ToggleChallengePayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ToggleChallengePayload.TYPE, (payload, context) ->

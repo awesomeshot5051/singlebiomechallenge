@@ -15,6 +15,9 @@ public final class SingleBiomeAPI {
     public static String pendingStartingDimension = "minecraft:overworld";
     public static final List<DimensionChallenge> pendingChallenges = new ArrayList<>();
     public static boolean pendingCrossDimension = false;
+    public static final List<ChallengeGoal> pendingGoals = new ArrayList<>();
+    /** Set by "Re-Create": the settings were copied from another world, so the virtual pack must be written once Create World opens. */
+    public static boolean pendingPackRefresh = false;
 
     public static void clearPending() {
         pendingBiome = "";
@@ -22,6 +25,7 @@ public final class SingleBiomeAPI {
         pendingLockedDimension = "";
         pendingRequirements.clear();
         pendingChallenges.clear();
+        pendingGoals.clear();
         pendingCrossDimension = false;
     }
 

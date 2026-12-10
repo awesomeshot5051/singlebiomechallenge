@@ -12,6 +12,9 @@ public class Variables {
     // THE RAM CACHE: Dimension ID -> (Requirement String -> Is Unlocked)
     public static final Map<String, Map<String, Boolean>> PROGRESS_CACHE = new ConcurrentHashMap<>();
 
+    // Challenge goals (encoded goal -> completed), in the order they were set. Rebuilt with the progress cache.
+    public static final Map<String, Boolean> GOAL_CACHE = Collections.synchronizedMap(new LinkedHashMap<>());
+
     // NEW: Cross-dimension toggle state
     public static boolean crossDimensionBiome = false;
 

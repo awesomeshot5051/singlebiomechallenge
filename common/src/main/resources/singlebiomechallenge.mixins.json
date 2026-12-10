@@ -18,6 +18,7 @@
   },
   "client": [
     "client.CycleButtonMixin",
+    "client.EditWorldScreenMixin",
     "client.WorldCreationMixin",
     "server.ReCreateWorldMixin",
     "client.CreateWorldScreenInvoker"

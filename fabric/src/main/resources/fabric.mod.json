@@ -15,15 +15,21 @@
     ],
     "client": [
       "com.awesomeshot5051.singlebiome.fabric.client.SingleBiomeChallengeFabricClient"
+    ],
+    "modmenu": [
+      "com.awesomeshot5051.singlebiome.fabric.client.ModMenuIntegration"
     ]
   },
   "mixins": [
     "singlebiomechallenge.mixins.json",
     "singlebiomechallenge.fabric.mixins.json"
   ],
+  "suggests": {
+    "modmenu": "*"
+  },
   "depends": {
     "fabricloader": ">=0.16.0",
-    "minecraft": "~26.1.2",
+    "minecraft": "~${minecraft_version}",
     "java": ">=25",
     "fabric-api": "*"
   }

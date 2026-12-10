@@ -108,6 +108,16 @@ public class WorldLoadHandler {
 
         }
 
+        if (!SingleBiomeAPI.pendingGoals.isEmpty()) {
+
+            data.setGoals(new ArrayList<>(SingleBiomeAPI.pendingGoals));
+
+            SingleBiomeAPI.pendingGoals.clear();
+
+            dirty = true;
+
+        }
+
         if (!SingleBiomeAPI.pendingChallenges.isEmpty()) {
 
             data.setChallenges(SingleBiomeAPI.pendingChallenges);
@@ -300,6 +310,10 @@ public class WorldLoadHandler {
         BlockPos spawn = findSafeDimensionSpawn(target);
 
 
+        // Respawn in the starting dimension only while the Overworld is still locked. Otherwise the End's exit portal (which
+        // sends you to your respawn point) would keep sending you back to the End even though the Overworld is open.
+        boolean endStartWithOpenOverworld = targetDim == Level.END && Variables.isDimensionFullyUnlocked("minecraft:overworld");
+        if (!endStartWithOpenOverworld) {
         player.setRespawnPosition(
 
                 new ServerPlayer.RespawnConfig(
@@ -315,7 +329,7 @@ public class WorldLoadHandler {
                 false
 
         );
-
+        }
 
         player.teleportTo(
 

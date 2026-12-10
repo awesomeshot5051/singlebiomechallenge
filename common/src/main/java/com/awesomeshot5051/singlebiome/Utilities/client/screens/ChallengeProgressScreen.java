@@ -46,7 +46,7 @@ public class ChallengeProgressScreen extends Screen {
         int listEndY = this.height - 40;
         int listHeight = listEndY - listStartY;
 
-        if (listHeight > 0 && !Variables.PROGRESS_CACHE.isEmpty()) {
+        if (listHeight > 0 && (!Variables.PROGRESS_CACHE.isEmpty() || !Variables.GOAL_CACHE.isEmpty())) {
             this.progressList = new ProgressList(Minecraft.getInstance(), 300, listHeight, listStartY, 24, canCheat);
             this.progressList.setX(centerX - 150);
             addWidget(this.progressList);
@@ -109,6 +109,18 @@ public class ChallengeProgressScreen extends Screen {
 
         public ProgressList(Minecraft mc, int width, int height, int y, int itemHeight, boolean canCheat) {
             super(mc, width, height, y, itemHeight);
+
+            if (!Variables.GOAL_CACHE.isEmpty()) {
+                addEntry(new DimHeaderEntry("Challenge Goals"));
+                List<Map.Entry<String, Boolean>> goals;
+                synchronized (Variables.GOAL_CACHE) {
+                    goals = new ArrayList<>(Variables.GOAL_CACHE.entrySet());
+                }
+                for (Map.Entry<String, Boolean> goalEntry : goals) {
+                    var goal = com.awesomeshot5051.singlebiome.Utilities.data.ChallengeGoal.decode(goalEntry.getKey());
+                    if (goal != null) addEntry(new DimHeaderEntry((goalEntry.getValue() ? "§a✔ " : "§d★ §f") + goal.describe()));
+                }
+            }
 
             for (Map.Entry<String, Map<String, Boolean>> dimEntry : Variables.PROGRESS_CACHE.entrySet()) {
                 String dimId = dimEntry.getKey();

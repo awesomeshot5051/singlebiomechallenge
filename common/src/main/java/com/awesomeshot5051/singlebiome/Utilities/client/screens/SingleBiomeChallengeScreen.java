@@ -1,6 +1,7 @@
 package com.awesomeshot5051.singlebiome.Utilities.client.screens;
 
 import com.awesomeshot5051.singlebiome.Utilities.client.api.*;
+import com.awesomeshot5051.singlebiome.Utilities.randomizer.*;
 import com.awesomeshot5051.singlebiome.Utilities.data.*;
 import com.awesomeshot5051.singlebiome.Utilities.data.datapack.*;
 import com.awesomeshot5051.singlebiome.Utilities.server.Biomes.*;
@@ -53,8 +54,13 @@ public class SingleBiomeChallengeScreen extends Screen {
         // === CURRENT BIOME LABEL ===
         String currentBiomeName = SingleBiomeAPI.pendingBiome.isEmpty() ? "None (Disabled)" : prettifyName(SingleBiomeAPI.pendingBiome);
         addRenderableWidget(new StringWidget(
-                centerX - 150, 25, 300, 20,
+                centerX - 150, 25, 220, 20,
                 Component.literal("Target Biome: " + currentBiomeName), font));
+
+        addRenderableWidget(Button.builder(Component.literal("Randomize All"), _ -> randomizeAll())
+                .bounds(centerX + 75, 23, 75, 18)
+                .tooltip(Tooltip.create(Component.literal("Randomize everything: target biome, cross-dimension toggle, spawn dimension, locked dimensions and their requirements")))
+                .build());
 
         // === SEARCH BOX ===
         EditBox searchBox = new EditBox(font, centerX - 150, 45, 300, 20, Component.literal("Search Biomes..."));
@@ -105,13 +111,19 @@ public class SingleBiomeChallengeScreen extends Screen {
                         (_, val) -> SingleBiomeAPI.pendingCrossDimension = val);
         addRenderableWidget(crossDimensionToggle);
 
-        // === ADD CHALLENGE BUTTON ===
+        // === ADD CHALLENGE + GOALS ===
         Button addChallengeBtn = Button.builder(Component.literal("Add Challenge"),
                         _ -> Minecraft.getInstance().setScreenAndShow(new AddChallengeScreen(this)))
-                .bounds(centerX - 100, 120, 200, 20)
+                .bounds(centerX - 150, 120, 148, 20)
                 .tooltip(Tooltip.create(Component.literal("Add an extra challenge of having to fulfill specified requirements to access other dimensions")))
                 .build();
         addRenderableWidget(addChallengeBtn);
+
+        addRenderableWidget(Button.builder(Component.literal("Challenge Goals (" + SingleBiomeAPI.pendingGoals.size() + ")"),
+                        _ -> Minecraft.getInstance().setScreenAndShow(new GoalScreen(this)))
+                .bounds(centerX + 2, 120, 148, 20)
+                .tooltip(Tooltip.create(Component.literal("Optional: set what the player has to achieve to win (defeat the dragon, obtain an item, ...)")))
+                .build());
 
 
         // === CHALLENGE LIST ===
@@ -131,7 +143,6 @@ public class SingleBiomeChallengeScreen extends Screen {
             }
         }
 
-        // === DONE BUTTON ===
         // === DONE BUTTON ===
         addRenderableWidget(Button.builder(Component.literal("Done"),
                         btn -> {
@@ -176,6 +187,13 @@ public class SingleBiomeChallengeScreen extends Screen {
                         Component.literal("Results"),
                         (btn, val) -> selectedResult = val);
         addRenderableWidget(biomeSelector);
+    }
+
+    private void randomizeAll() {
+        List<String> biomeIds = allBiomes.stream().map(BiomeOption::id).toList();
+        RandomizerContext.randomizeAll(parentScreen, biomeIds, RandomizerContext.newRandom());
+        selectedResult = "";
+        rebuildScreen();
     }
 
     private void rebuildScreen() {

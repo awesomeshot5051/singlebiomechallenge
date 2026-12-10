@@ -37,7 +37,13 @@ public class ChallengeSavedData extends SavedData {
                     Codec.BOOL.optionalFieldOf("overworldWasUnlocked", false)
                             .forGetter(ChallengeSavedData::wasDimensionUnlocked),
                     Codec.BOOL.optionalFieldOf("EndSpikesPlaced", false)
-                            .forGetter(ChallengeSavedData::areEndSpikesPlaced)
+                            .forGetter(ChallengeSavedData::areEndSpikesPlaced),
+                    Codec.STRING.listOf().optionalFieldOf("Goals", List.of())
+                            .forGetter(d -> ChallengeGoal.encodeAll(d.getGoals())),
+                    Codec.STRING.listOf().optionalFieldOf("CompletedGoals", List.of())
+                            .forGetter(d -> List.copyOf(d.getCompletedGoals())),
+                    Codec.BOOL.optionalFieldOf("SummaryShown", false)
+                            .forGetter(ChallengeSavedData::isSummaryShown)
             ).apply(instance, ChallengeSavedData::new));
 
     public static final SavedDataType<ChallengeSavedData> TYPE =
@@ -77,8 +83,12 @@ public class ChallengeSavedData extends SavedData {
             boolean pendingEndPortalRestore,
             boolean endPortalSuppressed,
             boolean dimensionUnlocked,
-            boolean endSpikesPlaced
+            boolean endSpikesPlaced,
+            List<String> goals,
+            List<String> completedGoals,
+            boolean summaryShown
     ) {
+        this.summaryShown = summaryShown;
         this.singleBiomeId = singleBiomeId;
         this.crossDimension = crossDimension;
         this.startingDimension = startingDimension;
@@ -93,6 +103,49 @@ public class ChallengeSavedData extends SavedData {
         this.endPortalSuppressed = endPortalSuppressed;
         this.dimensionUnlocked = dimensionUnlocked;
         this.endSpikesPlaced = endSpikesPlaced;
+        this.goals.addAll(ChallengeGoal.decodeAll(goals));
+        this.completedGoals.addAll(completedGoals);
+    }
+
+    private boolean summaryShown;
+
+    /** Whether the challenge summary card has already been shown for this world. */
+    public boolean isSummaryShown() {
+        return summaryShown;
+    }
+
+    public void setSummaryShown(boolean shown) {
+        if (this.summaryShown != shown) {
+            this.summaryShown = shown;
+            setDirty();
+        }
+    }
+
+    private final List<ChallengeGoal> goals = new ArrayList<>();
+    private final Set<String> completedGoals = new LinkedHashSet<>();
+
+    public List<ChallengeGoal> getGoals() {
+        return goals;
+    }
+
+    public void setGoals(List<ChallengeGoal> newGoals) {
+        this.goals.clear();
+        this.goals.addAll(newGoals);
+        this.completedGoals.retainAll(ChallengeGoal.encodeAll(newGoals));
+        setDirty();
+    }
+
+    /** Encoded goals that are done. */
+    public Set<String> getCompletedGoals() {
+        return completedGoals;
+    }
+
+    public boolean markGoalComplete(String encodedGoal) {
+        if (completedGoals.add(encodedGoal)) {
+            setDirty();
+            return true;
+        }
+        return false;
     }
 
     public boolean areEndSpikesPlaced() {

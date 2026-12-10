@@ -1,0 +1,26 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+}
+
+base {
+    // SingleBiomeChallenge-<loader>-<minecraft>-<version>.jar
+    archivesName = "${mod_name.replace(' ', '')}-${project.name}-${minecraft_version}"
+}
+
+version = mod_version
+group = mod_group_id
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = Integer.parseInt(java_version)
+    options.encoding = 'UTF-8'
+}
+
+repositories {
+    mavenCentral()
+}

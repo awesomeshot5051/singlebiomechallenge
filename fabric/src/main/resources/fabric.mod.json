@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "singlebiomechallenge",
+  "version": "${version}",
+  "name": "SingleBiomeChallenge",
+  "description": "Generate Single biomes easier on the World Creation page.\nAdd the challenge of needing to get a specific achievement before progressing to the next dimension.",
+  "authors": [
+    "Awesomeshot5051"
+  ],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.awesomeshot5051.singlebiome.fabric.SingleBiomeChallengeFabric"
+    ],
+    "client": [
+      "com.awesomeshot5051.singlebiome.fabric.client.SingleBiomeChallengeFabricClient"
+    ]
+  },
+  "mixins": [
+    "singlebiomechallenge.mixins.json",
+    "singlebiomechallenge.fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

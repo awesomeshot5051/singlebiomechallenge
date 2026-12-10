@@ -38,3 +38,13 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### Multiloader ###
+dist/
+
+# Publishing: never commit API tokens (CFAPI.env = CurseForge, MAPI.env = Modrinth)
+CFAPI.env
+CFREAD.env
+MAPI.env
+MRAPI.env
+*.env

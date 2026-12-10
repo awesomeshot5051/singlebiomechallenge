@@ -1,0 +1,40 @@
+plugins {
+    id 'multiloader-base'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+neoForge {
+    // Vanilla only: no loader API is visible to common code.
+    neoFormVersion = project.neoform_version
+}
+
+sourceSets.main.resources {
+    exclude '**/.cache'
+    exclude '**/*.bbmodel'
+}
+
+dependencies {
+    // Mixin annotations and the SpongePowered classes used by the shared mixins.
+    compileOnly 'org.spongepowered:mixin:0.8.7'
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.5.0'
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+}
+
+// Expose the sources and resources so the loader projects can compile them into their own jars.
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    sourceSets.main.resources.srcDirs.each { dir ->
+        commonResources(dir)
+    }
+}

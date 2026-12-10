@@ -18,7 +18,7 @@ Every feature in this README is available on every version below. Each Minecraft
 |---|---|---|---|---|
 | **26.4** | `26.4` | 26.4.0.4-beta or newer | Loader 0.20.1+ with Fabric API 0.169.3+26.4 | 4.1.0 |
 | **26.3** | `26.3` | 26.3.0.119 or newer | Loader 0.20.1+ with Fabric API 0.169.0+26.3 | 4.0.0 |
-| **26.1.2** | `master` | 26.1.2.48-beta or newer | Loader 0.20.1+ with Fabric API 0.155.3+26.1.2 | 3.1.0 |
+| **26.1.2** | `master` | 26.1.2.130 or newer | Loader 0.20.1+ with Fabric API 0.155.4+26.1.2 | 4.0.0 |
 <!-- versions:end -->
 
 Requires **Java 25**. Both loaders are built from the same code (the `common`, `neoforge` and `fabric` modules); jars are named
@@ -128,7 +128,7 @@ Only goals that make sense for the world are offered (no dragon without an End, 
 "kill a mob", "find a structure" or "visit a biome", because that is what requirements are for. Those four can still be added by hand.
 
 ### Export and import presets
-*Presets are new in 4.0.0; the export screen, export codes and world settings are new in 4.1.0.* A preset is a small JSON file (or a one-line **export code**) with everything that is set up: the single biome,
+*New in 4.0.0.* A preset is a small JSON file (or a one-line **export code**) with everything that is set up: the single biome,
 *Apply Biome to All Dimensions*, the spawn dimension, every locked dimension with its requirements and amounts, and the goals.
 Optionally it also holds the vanilla **world settings**: seed, game mode (survival, hardcore or creative), difficulty, allow cheats,
 generate structures and bonus chest.
